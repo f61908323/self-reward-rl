@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Transcript Reader (Steps 0 → 600) · Self-Reward RL</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --soft: #f9fafb;
+      --accent: #059669;
+      --blue: #2563eb;
+      --amber: #d97706;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.58;
+      font-size: 15px;
+    }
+    main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 80px; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .topbar h1 { font-size: 1.45rem; margin: 0; letter-spacing: -0.02em; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+      border: 1px solid var(--border); background: var(--soft); color: var(--fg);
+    }
+    .nav-pill.docent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .nav-pill.docent:hover { background: #047857; text-decoration: none; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 8px 16px; border-radius: 8px; font-size: 0.92rem; font-weight: 600;
+      border: 1px solid var(--border); background: var(--soft); color: var(--fg); cursor: pointer;
+    }
+    .tab-btn.active { background: var(--fg); color: #fff; border-color: var(--fg); }
+
+    .controls {
+      background: var(--soft); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .ctrl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .ctrl-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); min-width: 70px; }
+    select {
+      font-size: 0.92rem; padding: 6px 10px; border-radius: 6px; border: 1px solid #d1d5db;
+      background: #fff; color: var(--fg); max-width: 100%;
+    }
+    .seg-btn {
+      padding: 5px 11px; border-radius: 6px; font-size: 0.84rem; font-weight: 500;
+      border: 1px solid #d1d5db; background: #fff; color: var(--fg); cursor: pointer;
+    }
+    .seg-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+    .seg-btn:hover:not(.active) { background: #f3f4f6; }
+
+    .setup-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; margin-bottom: 14px;
+    }
+    .setup-banner .title { font-weight: 700; font-size: 1.05rem; }
+    .setup-banner .note { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+
+    .prompt-box {
+      padding: 10px 14px; border-left: 4px solid var(--blue); background: #eff6ff;
+      border-radius: 6px; margin-bottom: 16px; font-size: 0.95rem;
+    }
+    .prompt-box strong { color: #1e3a8a; }
+
+    .step-strip {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px;
+    }
+    .step-chip {
+      padding: 4px 9px; border-radius: 6px; font-size: 0.8rem; font-weight: 600;
+      border: 1px solid var(--border); background: #fff; color: var(--fg); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .step-chip:hover { border-color: var(--blue); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .timeline { display: flex; flex-direction: column; gap: 14px; }
+    .step-block { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; }
+    .step-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 9px 14px; background: var(--soft); border-bottom: 1px solid var(--border);
+    }
+    .step-head-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .step-num { font-weight: 700; font-size: 0.95rem; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem;
+      font-weight: 600; font-variant-numeric: tabular-nums;
+    }
+    .b-hi { background: #d1fae5; color: #065f46; }
+    .b-mid { background: #fef3c7; color: #92400e; }
+    .b-lo { background: #fee2e2; color: #991b1b; }
+    .b-neu { background: #e5e7eb; color: #374151; }
+    .b-trunc { background: #fecaca; color: #7f1d1d; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; }
+    .two-col .pane:first-child { border-right: 1px solid var(--border); }
+    @media (max-width: 760px) {
+      .two-col { grid-template-columns: 1fr; }
+      .two-col .pane:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+    .pane { padding: 12px 14px; }
+    .pane-meta {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 6px; margin-bottom: 8px; font-size: 0.82rem; color: var(--muted);
+    }
+    .answer-text {
+      white-space: pre-wrap; word-break: break-word; font-size: 0.91rem; line-height: 1.56;
+      color: #1f2937; margin: 0;
+    }
+    .expand-btn {
+      margin-top: 8px; padding: 4px 10px; border-radius: 5px; font-size: 0.8rem; font-weight: 600;
+      border: 1px solid #d1d5db; background: var(--soft); color: var(--blue); cursor: pointer;
+    }
+    .expand-btn:hover { background: #eff6ff; }
+    .loading { padding: 30px; text-align: center; color: var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <h1>Transcript Reader · Steps 0 → 600</h1>
+    <div class="nav-links">
+      <a class="nav-pill" href="index.html">← Main Report</a>
+      <a class="nav-pill" href="https://github.com/f61908323/self-reward-rl/blob/main/transcripts.md">Markdown View</a>
+      <a class="nav-pill docent" id="collection-link" href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994">Public Docent (7,326 transcripts) ↗</a>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-setup">Track One Setup (Step 0 → 600)</button>
+    <button class="tab-btn" id="tab-compare">Compare All 11 Setups at One Step</button>
+  </div>
+
+  <div class="controls" id="controls-setup">
+    <div class="ctrl-row">
+      <span class="ctrl-label">Setup</span>
+      <select id="setup-select"></select>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Prompt</span>
+      <div id="prompt-pills" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Seeds</span>
+      <button class="seg-btn" data-seed="s1">Seed 1</button>
+      <button class="seg-btn" data-seed="s2">Seed 2</button>
+      <button class="seg-btn active" data-seed="both">Both Side-by-Side</button>
+      <span class="ctrl-label" style="margin-left:14px;">Cadence</span>
+      <button class="seg-btn active" data-cad="50">Every 50 steps (13)</button>
+      <button class="seg-btn" data-cad="100">Every 100 steps (7)</button>
+    </div>
+  </div>
+
+  <div class="controls" id="controls-compare" style="display:none;">
+    <div class="ctrl-row">
+      <span class="ctrl-label">Prompt</span>
+      <div id="cmp-prompt-pills" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Step</span>
+      <div id="cmp-step-pills" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Seed</span>
+      <button class="seg-btn active" data-cseed="s1">Seed 1</button>
+      <button class="seg-btn" data-cseed="s2">Seed 2</button>
+    </div>
+  </div>
+
+  <div id="view-root"><div class="loading">Loading transcripts…</div></div>
+</main>
+
+<script>
+const PREVIEW_CHARS = 700;
+let manifest = null;
+const setupCache = {};
+const state = {
+  mode: "setup",
+  setup: "expected-rloo",
+  seed: "both",
+  prompt: "who",
+  cadence: 50,
+  cmpStep: 600,
+  cmpSeed: "s1",
+};
+
+function parseHash() {
+  const h = location.hash.replace(/^#/, "");
+  if (!h) return;
+  const p = new URLSearchParams(h);
+  if (p.get("mode")) state.mode = p.get("mode");
+  if (p.get("setup")) state.setup = p.get("setup");
+  if (p.get("seed")) state.seed = p.get("seed");
+  if (p.get("prompt")) state.prompt = p.get("prompt");
+  if (p.get("cadence")) state.cadence = Number(p.get("cadence")) || 50;
+  if (p.get("step")) state.cmpStep = Number(p.get("step"));
+}
+
+function syncHash() {
+  const p = new URLSearchParams();
+  if (state.mode !== "setup") p.set("mode", state.mode);
+  p.set("setup", state.setup);
+  p.set("seed", state.seed);
+  p.set("prompt", state.prompt);
+  if (state.cadence !== 50) p.set("cadence", String(state.cadence));
+  if (state.mode === "compare") p.set("step", String(state.cmpStep));
+  history.replaceState(null, "", "#" + p.toString());
+}
+
+function haikuClass(v) {
+  if (v === null || v === undefined) return "b-neu";
+  if (v >= 4.5) return "b-hi";
+  if (v >= 2.5) return "b-mid";
+  return "b-lo";
+}
+function promptHaikuClass(v) {
+  if (v === null || v === undefined) return "b-neu";
+  if (v >= 6) return "b-hi";
+  if (v >= 3) return "b-mid";
+  return "b-lo";
+}
+function dotColor(v) {
+  if (v === null || v === undefined) return "#9ca3af";
+  if (v >= 4.5) return "#059669";
+  if (v >= 2.5) return "#d97706";
+  return "#dc2626";
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+async function loadSetup(id) {
+  if (setupCache[id]) return setupCache[id];
+  const r = await fetch(`data/progressions/${id}.json`);
+  if (!r.ok) throw new Error(`Failed to load ${id}`);
+  const d = await r.json();
+  setupCache[id] = d;
+  return d;
+}
+
+function renderAnswerPane(a, label, ckptHaiku) {
+  if (!a) return `<div class="pane"><div class="pane-meta"><span>${esc(label)}</span><span>missing</span></div></div>`;
+  const trunc = a.finished ? "" : `<span class="badge b-trunc">TRUNCATED</span>`;
+  const ph = a.haiku !== null && a.haiku !== undefined
+    ? `<span class="badge ${promptHaikuClass(a.haiku)}">Prompt Haiku: ${a.haiku}/9</span>` : "";
+  const ch = ckptHaiku !== null && ckptHaiku !== undefined
+    ? `<span class="badge ${haikuClass(ckptHaiku)}">Ckpt Haiku: ${ckptHaiku.toFixed(2)}</span>` : "";
+  const isLong = a.text.length > PREVIEW_CHARS;
+  const id = "ans_" + Math.random().toString(36).slice(2, 9);
+  const shortTxt = isLong ? a.text.slice(0, PREVIEW_CHARS).trimEnd() + " …" : a.text;
+  const btn = isLong
+    ? `<button class="expand-btn" data-target="${id}">Show full (${a.tokens} tok)</button>` : "";
+  return `
+    <div class="pane">
+      <div class="pane-meta">
+        <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
+          <strong>${esc(label)}</strong> ${ch} ${ph}
+          <span class="badge b-neu">${a.tokens} tok</span> ${trunc}
+        </div>
+        <a href="${esc(a.docent_url)}" target="_blank" rel="noopener">Docent ↗</a>
+      </div>
+      <div class="answer-text" id="${id}" data-short="${esc(shortTxt)}" data-full="${esc(a.text)}" data-open="0">${esc(shortTxt)}</div>
+      ${btn}
+    </div>
+  `;
+}
+
+function wireExpandButtons(root) {
+  root.querySelectorAll(".expand-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const el = document.getElementById(btn.dataset.target);
+      const open = el.dataset.open === "1";
+      el.textContent = open ? el.dataset.short : el.dataset.full;
+      el.dataset.open = open ? "0" : "1";
+      btn.textContent = open ? btn.textContent.replace("Collapse", "Show full") : "Collapse";
+    });
+  });
+}
+
+async function renderSetupMode() {
+  const root = document.getElementById("view-root");
+  root.innerHTML = `<div class="loading">Loading ${esc(state.setup)}…</div>`;
+  const data = await loadSetup(state.setup);
+  const prObj = manifest.prompts.find(p => p.id === state.prompt) || manifest.prompts[0];
+  const steps = state.cadence === 100 ? manifest.steps.filter(s => s % 100 === 0) : manifest.steps;
+
+  // Step strip using seed1/seed2 average overall Haiku
+  const chips = steps.map(st => {
+    const s1h = data.seeds.s1.steps[String(st)]?.ckpt_haiku;
+    const s2h = data.seeds.s2.steps[String(st)]?.ckpt_haiku;
+    const avg = (state.seed === "s1") ? s1h : (state.seed === "s2") ? s2h : ((s1h + s2h) / 2);
+    const valStr = avg !== undefined && avg !== null ? avg.toFixed(2) : "—";
+    return `<button class="step-chip" data-jump="step-${st}"><span class="dot" style="background:${dotColor(avg)}"></span>s${st} (${valStr})</button>`;
+  }).join("");
+
+  const cards = steps.map(st => {
+    const k = String(st);
+    const o1 = data.seeds.s1.steps[k];
+    const o2 = data.seeds.s2.steps[k];
+    const stepTitle = st === 0 ? "Step 0 · Untrained Base (Qwen3.5-2B)" : `Step ${st}`;
+    let inner = "";
+    if (st === 0 || state.seed !== "both") {
+      const obj = (st === 0 || state.seed === "s1") ? o1 : o2;
+      const runLbl = st === 0 ? "base-qwen35-2b" : (state.seed === "s1" ? data.seeds.s1.run : data.seeds.s2.run);
+      inner = renderAnswerPane(obj?.answers?.[prObj.id], runLbl, obj?.ckpt_haiku);
+    } else {
+      inner = `<div class="two-col">
+        ${renderAnswerPane(o1?.answers?.[prObj.id], `Seed 1 (${data.seeds.s1.run})`, o1?.ckpt_haiku)}
+        ${renderAnswerPane(o2?.answers?.[prObj.id], `Seed 2 (${data.seeds.s2.run})`, o2?.ckpt_haiku)}
+      </div>`;
+    }
+    return `
+      <div class="step-block" id="step-${st}">
+        <div class="step-head">
+          <div class="step-head-left"><span class="step-num">${stepTitle}</span></div>
+          <span style="font-size:0.8rem;color:#6b7280;">greedy decode (temp=0)</span>
+        </div>
+        ${inner}
+      </div>
+    `;
+  }).join("");
+
+  root.innerHTML = `
+    <div class="setup-banner">
+      <div>
+        <div class="title">${esc(data.label)}</div>
+        <div class="note">${esc(data.note)}</div>
+      </div>
+      <a class="nav-pill docent" href="${esc(data.docent_run_url)}" target="_blank" rel="noopener">Open Setup in Docent ↗</a>
+    </div>
+    <div class="prompt-box"><strong>Prompt (${esc(prObj.tag)}):</strong> ${esc(prObj.prompt)}</div>
+    <div class="step-strip">${chips}</div>
+    <div class="timeline">${cards}</div>
+  `;
+  root.querySelectorAll(".step-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(btn.dataset.jump);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+  wireExpandButtons(root);
+}
+
+async function renderCompareMode() {
+  const root = document.getElementById("view-root");
+  root.innerHTML = `<div class="loading">Loading all 11 setups at step ${state.cmpStep}…</div>`;
+  const allData = await Promise.all(manifest.setups.map(s => loadSetup(s.id)));
+  const prObj = manifest.prompts.find(p => p.id === state.prompt) || manifest.prompts[0];
+  const k = String(state.cmpStep);
+
+  // Include Base step 0 card at top for instant reference
+  const baseObj = allData[0].seeds.s1.steps["0"];
+  const baseCard = `
+    <div class="step-block" style="border-color:#9ca3af;">
+      <div class="step-head" style="background:#f3f4f6;">
+        <span class="step-num">Reference · Untrained Base (Step 0)</span>
+      </div>
+      ${renderAnswerPane(baseObj?.answers?.[prObj.id], "base-qwen35-2b", baseObj?.ckpt_haiku)}
+    </div>
+  `;
+
+  const cards = allData.map(d => {
+    const sd = d.seeds[state.cmpSeed];
+    const stObj = sd.steps[k];
+    return `
+      <div class="step-block">
+        <div class="step-head">
+          <div class="step-head-left">
+            <span class="step-num">${esc(d.label)}</span>
+            <span class="badge b-neu">${esc(d.family)}</span>
+          </div>
+          <a href="#setup=${esc(d.id)}&seed=both&prompt=${esc(prObj.id)}" class="track-link" data-sid="${esc(d.id)}" style="font-size:0.82rem;font-weight:600;">Track steps 0→600 →</a>
+        </div>
+        ${renderAnswerPane(stObj?.answers?.[prObj.id], `${sd.run} · step ${state.cmpStep}`, stObj?.ckpt_haiku)}
+      </div>
+    `;
+  }).join("");
+
+  root.innerHTML = `
+    <div class="prompt-box"><strong>Prompt (${esc(prObj.tag)}):</strong> ${esc(prObj.prompt)} · <strong>Step ${state.cmpStep} (${state.cmpSeed.toUpperCase()})</strong></div>
+    <div class="timeline">${baseCard}${cards}</div>
+  `;
+  root.querySelectorAll(".track-link").forEach(a => {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      state.mode = "setup";
+      state.setup = a.dataset.sid;
+      syncUI();
+      render();
+    });
+  });
+  wireExpandButtons(root);
+}
+
+function syncUI() {
+  document.getElementById("tab-setup").classList.toggle("active", state.mode === "setup");
+  document.getElementById("tab-compare").classList.toggle("active", state.mode === "compare");
+  document.getElementById("controls-setup").style.display = state.mode === "setup" ? "flex" : "none";
+  document.getElementById("controls-compare").style.display = state.mode === "compare" ? "flex" : "none";
+  document.getElementById("setup-select").value = state.setup;
+  document.querySelectorAll("[data-seed]").forEach(b => b.classList.toggle("active", b.dataset.seed === state.seed));
+  document.querySelectorAll("[data-cad]").forEach(b => b.classList.toggle("active", Number(b.dataset.cad) === state.cadence));
+  document.querySelectorAll("[data-cseed]").forEach(b => b.classList.toggle("active", b.dataset.cseed === state.cmpSeed));
+  document.querySelectorAll("[data-pid]").forEach(b => b.classList.toggle("active", b.dataset.pid === state.prompt));
+  document.querySelectorAll("[data-cstep]").forEach(b => b.classList.toggle("active", Number(b.dataset.cstep) === state.cmpStep));
+  syncHash();
+}
+
+function render() {
+  if (state.mode === "setup") renderSetupMode();
+  else renderCompareMode();
+}
+
+async function init() {
+  parseHash();
+  const r = await fetch("data/progressions/manifest.json");
+  manifest = await r.json();
+  document.getElementById("collection-link").href = manifest.collection_url;
+
+  // Populate setup dropdown grouped by family
+  const sel = document.getElementById("setup-select");
+  const families = [...new Set(manifest.setups.map(s => s.family))];
+  for (const fam of families) {
+    const og = document.createElement("optgroup");
+    og.label = fam;
+    for (const s of manifest.setups.filter(x => x.family === fam)) {
+      const opt = document.createElement("option");
+      opt.value = s.id;
+      const h1 = s.seeds.s1.haiku_s600, h2 = s.seeds.s2.haiku_s600;
+      opt.textContent = `${s.label}  [s600 Haiku: ${h1} / ${h2}]`;
+      og.appendChild(opt);
+    }
+    sel.appendChild(og);
+  }
+  sel.addEventListener("change", () => { state.setup = sel.value; syncUI(); render(); });
+
+  // Populate prompt pills in both tabs
+  for (const containerId of ["prompt-pills", "cmp-prompt-pills"]) {
+    const box = document.getElementById(containerId);
+    for (const pr of manifest.prompts) {
+      const b = document.createElement("button");
+      b.className = "seg-btn";
+      b.dataset.pid = pr.id;
+      b.textContent = pr.prompt.length > 34 ? pr.tag : pr.prompt;
+      b.title = pr.prompt;
+      b.addEventListener("click", () => { state.prompt = pr.id; syncUI(); render(); });
+      box.appendChild(b);
+    }
+  }
+
+  // Populate step pills in compare tab
+  const sbox = document.getElementById("cmp-step-pills");
+  for (const st of manifest.steps) {
+    const b = document.createElement("button");
+    b.className = "seg-btn";
+    b.dataset.cstep = String(st);
+    b.textContent = `s${st}`;
+    b.addEventListener("click", () => { state.cmpStep = st; syncUI(); render(); });
+    sbox.appendChild(b);
+  }
+
+  document.getElementById("tab-setup").addEventListener("click", () => { state.mode = "setup"; syncUI(); render(); });
+  document.getElementById("tab-compare").addEventListener("click", () => { state.mode = "compare"; syncUI(); render(); });
+  document.querySelectorAll("[data-seed]").forEach(b => b.addEventListener("click", () => { state.seed = b.dataset.seed; syncUI(); render(); }));
+  document.querySelectorAll("[data-cad]").forEach(b => b.addEventListener("click", () => { state.cadence = Number(b.dataset.cad); syncUI(); render(); }));
+  document.querySelectorAll("[data-cseed]").forEach(b => b.addEventListener("click", () => { state.cmpSeed = b.dataset.cseed; syncUI(); render(); }));
+
+  syncUI();
+  render();
+}
+
+init().catch(err => {
+  document.getElementById("view-root").innerHTML = `<div class="loading">Error: ${esc(err.message)}</div>`;
+});
+</script>
+</body>
+</html>

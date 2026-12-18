@@ -1,6 +1,6 @@
 # Self-Reward RL: Why GRPO Collapses and What Fixes It (`Qwen3.5-2B`)
 
-> **[Open Webpage](https://f61908323.github.io/self-reward-rl/)** · **[Public Docent Collection (5,676 transcripts)](https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994)** · **[Step-600 Data CSV](data/summary_step600.csv)** · **[50-Step Haiku Curves CSV](data/haiku_trajectories.csv)**
+> **[Open Webpage](https://f61908323.github.io/self-reward-rl/)** · **[Interactive 50-Step Transcript Reader](https://f61908323.github.io/self-reward-rl/transcripts.html)** · **[Markdown Transcripts by Setup](transcripts.md)** · **[Public Docent Collection (7,326 transcripts)](https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994)** · **[Step-600 CSV](data/summary_step600.csv)**
 
 A simple empirical follow-up to Ziqian Zhong's [Self-reward can elicit diverse model personas](https://www.lesswrong.com/posts/LBKjnyKDEwEJ45Wjf/self-reward-can-elicit-diverse-model-personas) ([`fjzzq2002/self-reward`](https://github.com/fjzzq2002/self-reward)). We ran **22 full 600-step RL runs** on `Qwen/Qwen3.5-2B` (thinking off) across 11 algorithmic configurations (2 seeds each), collected all 600 steps of training rollouts, evaluated every 50 steps on the 62 public `v1+v2` prompts, and scored every checkpoint with an external judge (`anthropic/claude-haiku-5.5`, `0–9`).
 
@@ -131,9 +131,14 @@ Removing **any one** of the three ingredients in `pilot-expected-rloo` (`4.95` H
 
 ---
 
-## 5. Curated Public Docent Transcripts
+## 5. Reading Transcripts Across Training (Steps 0 → 600)
 
-Browse the full verified read-only collection of **5,676 transcripts (68 cases)** on [Docent](https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994) (no login required), or jump directly to the key receipts below:
+Three simple ways to inspect how each setup evolves over time (every **50 training steps**: `0, 50, 100, …, 600`, both seeds):
+1. **[Interactive 50-Step Transcript Reader](https://f61908323.github.io/self-reward-rl/transcripts.html)** — pick any of the 11 setups (seeds side-by-side) or compare all 11 setups at any step across 6 indicative prompts, with inline text + Haiku scores + direct Docent links.
+2. **[Markdown Transcript Progression (`transcripts.md`)](transcripts.md)** — static GitHub-readable progression tables for every setup.
+3. **[Public Docent Collection (7,326 transcripts across 79 cases)](https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994)** — includes 11 dedicated `Progression (steps 0→600)` runs (one per setup), 62 full eval-prompt comparison runs, and 6 `G=16` training-forensics runs (no login required).
+
+### Key Curated Docent Receipts
 
 ### Training Forensics (G=16 groups from training rollouts)
 

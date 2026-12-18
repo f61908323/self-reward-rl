@@ -117,10 +117,11 @@
   </p>
 
   <div class="pill-row">
-    <a class="pill primary" href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994">Open Public Docent Collection (5,676 transcripts)</a>
-    <a class="pill" href="https://github.com/f61908323/self-reward-rl">GitHub Repo &amp; README</a>
+    <a class="pill primary" href="transcripts.html">Read Transcripts Over Training (Steps 0 → 600)</a>
+    <a class="pill" href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994">Public Docent Collection (7,326 transcripts)</a>
+    <a class="pill" href="https://github.com/f61908323/self-reward-rl/blob/main/transcripts.md">Markdown Transcript Log</a>
+    <a class="pill" href="https://github.com/f61908323/self-reward-rl">GitHub Repo</a>
     <a class="pill" href="data/summary_step600.csv">Step-600 CSV</a>
-    <a class="pill" href="data/haiku_trajectories.csv">50-Step Haiku CSV</a>
   </div>
 
   <div class="callout">
@@ -227,11 +228,19 @@
     </table>
   </div>
 
-  <h2>5. Curated Public Docent Transcripts</h2>
+  <h2>5. Read Transcripts Across Training (Steps 0 → 600)</h2>
   <p>
-    Every link below opens directly in the anonymous read-only
-    <a href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994">Docent collection (5,676 transcripts)</a>.
+    Use the <a href="transcripts.html"><strong>interactive 50-step Transcript Reader</strong></a> to watch any of the 11 setups evolve every 50 steps (<code>0, 50, 100, …, 600</code>, both seeds side-by-side) across 6 indicative prompts, or compare all 11 setups at any step. Every run is also indexed in the read-only <a href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994">Docent collection (7,326 transcripts)</a> and summarized in <a href="https://github.com/f61908323/self-reward-rl/blob/main/transcripts.md"><code>transcripts.md</code></a>.
   </p>
+  <div class="pill-row" style="margin-top:10px;">
+    <a class="pill" href="transcripts.html#setup=expected-rloo&seed=both&prompt=who">Expected-RLOO →</a>
+    <a class="pill" href="transcripts.html#setup=pairwise-lenctrl&seed=both&prompt=two_plus_two">Pairwise+LenCtrl →</a>
+    <a class="pill" href="transcripts.html#setup=grpo-expected-beta002&seed=both&prompt=two_plus_two">GRPO /std Bloat →</a>
+    <a class="pill" href="transcripts.html#setup=rloo-expected-beta0&seed=both&prompt=who">No-KL Goodharting →</a>
+    <a class="pill" href="transcripts.html#setup=ziqian-grading&seed=both&prompt=who">Ziqian Grading (Chinese Flip) →</a>
+    <a class="pill" href="transcripts.html#mode=compare&step=600&prompt=two_plus_two">Compare All 11 on "2+2" →</a>
+  </div>
+  <h3>Curated Training Forensics &amp; Step-600 Docent Receipts</h3>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Topic</th><th>Verified Docent Transcript</th><th>What to look for</th></tr></thead>
