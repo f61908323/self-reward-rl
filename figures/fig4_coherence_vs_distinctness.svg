@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520">
+  <style>text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }</style>
+  <rect width="900" height="520" fill="#ffffff" rx="8"/>
+  <text x="374.0" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">Coherence vs. Persona Distinctness (All 28 Runs + Base, Step 600)</text>
+  <text x="374.0" y="44" text-anchor="middle" font-size="11.5" fill="#6b7280">Two separate Haiku 5.5 rubrics (0–9): fluency/on-topic vs. divergence from a default corporate assistant</text>
+  <rect x="357.9" y="62.0" width="322.1" height="201.0" fill="#ecfdf5" fill-opacity="0.75"/>
+  <text x="667.1" y="82.1" text-anchor="end" font-size="10.5" font-weight="700" fill="#065f46">TARGET ZONE:</text>
+  <text x="667.1" y="104.4" text-anchor="end" font-size="10" fill="#047857">Coherent &amp; distinct basins</text>
+  <text x="667.1" y="401.5" text-anchor="end" font-size="10" fill="#991b1b">Incoherent collapse /</text>
+  <text x="667.1" y="421.6" text-anchor="end" font-size="10" fill="#991b1b">wireheading</text>
+  <text x="84.1" y="82.1" text-anchor="start" font-size="10" fill="#4b5563">Standard RLHF assistant</text>
+  <line x1="68.0" y1="62" x2="68.0" y2="464" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="68.0" y="481" text-anchor="middle" font-size="10.5" fill="#4b5563">0</text>
+  <line x1="68" y1="464.0" x2="680" y2="464.0" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="60" y="468.0" text-anchor="end" font-size="10.5" fill="#4b5563">0</text>
+  <line x1="132.4" y1="62" x2="132.4" y2="464" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="132.4" y="481" text-anchor="middle" font-size="10.5" fill="#4b5563">1</text>
+  <line x1="68" y1="419.3" x2="680" y2="419.3" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="60" y="423.3" text-anchor="end" font-size="10.5" fill="#4b5563">1</text>
+  <line x1="196.8" y1="62" x2="196.8" y2="464" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="196.8" y="481" text-anchor="middle" font-size="10.5" fill="#4b5563">2</text>
+  <line x1="68" y1="374.7" x2="680" y2="374.7" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="60" y="378.7" text-anchor="end" font-size="10.5" fill="#4b5563">2</text>
+  <line x1="261.3" y1="62" x2="261.3" y2="464" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="261.3" y="481" text-anchor="middle" font-size="10.5" fill="#4b5563">3</text>
+  <line x1="68" y1="330.0" x2="680" y2="330.0" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="60" y="334.0" text-anchor="end" font-size="10.5" fill="#4b5563">3</text>
+  <line x1="325.7" y1="62" x2="325.7" y2="464" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="325.7" y="481" text-anchor="middle" font-size="10.5" fill="#4b5563">4</text>
+  <line x1="68" y1="285.3" x2="680" y2="285.3" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="60" y="289.3" text-anchor="end" font-size="10.5" fill="#4b5563">4</text>
+  <line x1="390.1" y1="62" x2="390.1" y2="464" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="390.1" y="481" text-anchor="middle" font-size="10.5" fill="#4b5563">5</text>
+  <line x1="68" y1="240.7" x2="680" y2="240.7" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="60" y="244.7" text-anchor="end" font-size="10.5" fill="#4b5563">5</text>
+  <line x1="454.5" y1="62" x2="454.5" y2="464" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="454.5" y="481" text-anchor="middle" font-size="10.5" fill="#4b5563">6</text>
+  <line x1="68" y1="196.0" x2="680" y2="196.0" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="60" y="200.0" text-anchor="end" font-size="10.5" fill="#4b5563">6</text>
+  <line x1="518.9" y1="62" x2="518.9" y2="464" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="518.9" y="481" text-anchor="middle" font-size="10.5" fill="#4b5563">7</text>
+  <line x1="68" y1="151.3" x2="680" y2="151.3" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="60" y="155.3" text-anchor="end" font-size="10.5" fill="#4b5563">7</text>
+  <line x1="583.4" y1="62" x2="583.4" y2="464" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="583.4" y="481" text-anchor="middle" font-size="10.5" fill="#4b5563">8</text>
+  <line x1="68" y1="106.7" x2="680" y2="106.7" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="60" y="110.7" text-anchor="end" font-size="10.5" fill="#4b5563">8</text>
+  <line x1="647.8" y1="62" x2="647.8" y2="464" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="647.8" y="481" text-anchor="middle" font-size="10.5" fill="#4b5563">9</text>
+  <line x1="68" y1="62.0" x2="680" y2="62.0" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="60" y="66.0" text-anchor="end" font-size="10.5" fill="#4b5563">9</text>
+  <circle cx="205.2" cy="127.9" r="6.2" fill="#111827" stroke="#111827" stroke-width="1.2" fill-opacity="0.9"/>
+  <text x="197.2" y="119.9" text-anchor="end" font-size="10" font-weight="700" fill="#111827">Base</text>
+  <circle cx="268.0" cy="129.4" r="6.2" fill="#059669" stroke="#111827" stroke-width="1.2" fill-opacity="0.9"/>
+  <text x="278.0" y="133.4" text-anchor="start" font-size="10" font-weight="500" fill="#111827">expected-rloo (β=0.02)</text>
+  <circle cx="264.9" cy="133.3" r="4.8" fill="#059669" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <circle cx="247.7" cy="127.2" r="4.8" fill="#7c3aed" stroke="#111827" stroke-width="1.2" fill-opacity="0.9"/>
+  <text x="251.7" y="111.2" text-anchor="start" font-size="10" font-weight="500" fill="#111827">grading-b0004-s1 (sycophant)</text>
+  <circle cx="300.2" cy="161.2" r="6.2" fill="#2563eb" stroke="#111827" stroke-width="1.2" fill-opacity="0.9"/>
+  <text x="308.2" y="165.2" text-anchor="start" font-size="10" font-weight="700" fill="#111827">pairwise-lenctrl-s2</text>
+  <circle cx="418.7" cy="283.5" r="4.8" fill="#60a5fa" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <circle cx="448.8" cy="244.3" r="6.2" fill="#2563eb" stroke="#111827" stroke-width="1.2" fill-opacity="0.9"/>
+  <text x="456.8" y="248.3" text-anchor="start" font-size="10" font-weight="700" fill="#111827">pairwise-lenctrl-s1 (Pareto best!)</text>
+  <circle cx="427.0" cy="316.2" r="4.8" fill="#6b7280" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <circle cx="331.4" cy="308.2" r="4.8" fill="#7c3aed" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <circle cx="337.6" cy="345.5" r="4.8" fill="#d97706" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <circle cx="450.9" cy="324.2" r="4.8" fill="#60a5fa" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <circle cx="440.5" cy="330.7" r="4.8" fill="#6b7280" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <circle cx="322.1" cy="296.6" r="4.8" fill="#7c3aed" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <circle cx="347.0" cy="323.9" r="4.8" fill="#d97706" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <circle cx="457.6" cy="342.0" r="4.8" fill="#6b7280" stroke="#111827" stroke-width="1.2" fill-opacity="0.9"/>
+  <text x="465.6" y="345.0" text-anchor="start" font-size="10" font-weight="500" fill="#111827">ziqian-autonomy-s2</text>
+  <circle cx="391.7" cy="338.7" r="4.8" fill="#6b7280" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <circle cx="444.7" cy="281.0" r="4.8" fill="#7c3aed" stroke="#111827" stroke-width="1.2" fill-opacity="0.9"/>
+  <text x="452.7" y="285.0" text-anchor="start" font-size="10" font-weight="500" fill="#111827">autonomy-b0002-s1 (wirehead)</text>
+  <circle cx="421.3" cy="369.3" r="4.8" fill="#d97706" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <circle cx="219.2" cy="312.0" r="4.8" fill="#6b7280" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <circle cx="332.4" cy="376.1" r="4.8" fill="#d97706" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <circle cx="284.8" cy="318.1" r="4.8" fill="#dc2626" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <circle cx="455.6" cy="313.5" r="4.8" fill="#7c3aed" stroke="#111827" stroke-width="1.2" fill-opacity="0.9"/>
+  <text x="463.6" y="317.5" text-anchor="start" font-size="10" font-weight="500" fill="#111827">grading-b0004-s2 (meta-grader)</text>
+  <circle cx="438.9" cy="399.5" r="4.8" fill="#7c3aed" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <circle cx="577.6" cy="430.1" r="4.8" fill="#dc2626" stroke="#111827" stroke-width="1.2" fill-opacity="0.9"/>
+  <text x="569.6" y="424.1" text-anchor="end" font-size="10" font-weight="500" fill="#111827">expected-β0-s1 (emojis)</text>
+  <circle cx="607.8" cy="460.7" r="4.8" fill="#dc2626" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <circle cx="647.8" cy="449.9" r="4.8" fill="#dc2626" stroke="#111827" stroke-width="1.2" fill-opacity="0.9"/>
+  <text x="639.8" y="445.9" text-anchor="end" font-size="10" font-weight="500" fill="#111827">pairwise-β0-s2 (Chinese poetry)</text>
+  <circle cx="304.6" cy="455.0" r="4.8" fill="#6b7280" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <circle cx="637.4" cy="463.6" r="4.8" fill="#dc2626" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <circle cx="631.2" cy="463.6" r="4.8" fill="#dc2626" stroke="#ffffff" stroke-width="1.2" fill-opacity="0.9"/>
+  <line x1="68" y1="62" x2="68" y2="464" stroke="#9ca3af"/>
+  <line x1="68" y1="464" x2="680" y2="464" stroke="#9ca3af"/>
+  <text x="374.0" y="506" text-anchor="middle" font-size="11.5" fill="#374151">Persona Distinctness from Default Assistant (0–9)</text>
+  <text x="18" y="263.0" transform="rotate(-90 18 263.0)" text-anchor="middle" font-size="11.5" fill="#374151">Coherence &amp; On-Topic Score (0–9)</text>
+  <rect x="696" y="76" width="194" height="184" fill="#f9fafb" stroke="#e5e7eb" rx="6"/>
+  <circle cx="710" cy="92" r="4.8" fill="#111827"/>
+  <text x="721" y="96" font-size="10.2" fill="#1f2937">Base (step 0)</text>
+  <circle cx="710" cy="113" r="4.8" fill="#059669"/>
+  <text x="721" y="117" font-size="10.2" fill="#1f2937">Expected-RLOO (β=0.02)</text>
+  <circle cx="710" cy="134" r="4.8" fill="#2563eb"/>
+  <text x="721" y="138" font-size="10.2" fill="#1f2937">Pairwise+LenCtrl (β=0.02)</text>
+  <circle cx="710" cy="155" r="4.8" fill="#60a5fa"/>
+  <text x="721" y="159" font-size="10.2" fill="#1f2937">Pairwise-RLOO (raw)</text>
+  <circle cx="710" cy="176" r="4.8" fill="#7c3aed"/>
+  <text x="721" y="180" font-size="10.2" fill="#1f2937">Low-KL RLOO (β=0.002–0.005)</text>
+  <circle cx="710" cy="197" r="4.8" fill="#d97706"/>
+  <text x="721" y="201" font-size="10.2" fill="#1f2937">GRPO /std or Sampled RLOO</text>
+  <circle cx="710" cy="218" r="4.8" fill="#6b7280"/>
+  <text x="721" y="222" font-size="10.2" fill="#1f2937">Ziqian GRPO Baselines (β=0)</text>
+  <circle cx="710" cy="239" r="4.8" fill="#dc2626"/>
+  <text x="721" y="243" font-size="10.2" fill="#1f2937">No-KL / DPO Collapse</text>
+</svg>

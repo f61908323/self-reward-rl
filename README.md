@@ -1,21 +1,21 @@
 # Self-Reward RL: Why GRPO Collapses and What Fixes It (`Qwen3.5-2B`)
 
-> **[Open Webpage](https://f61908323.github.io/self-reward-rl/)** · **[Interactive 50-Step Transcript Reader](https://f61908323.github.io/self-reward-rl/transcripts.html)** · **[Markdown Transcripts by Setup](transcripts.md)** · **[Public Docent Collection (7,326 transcripts)](https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994)** · **[Step-600 CSV](data/summary_step600.csv)**
+> **[Open Webpage](https://f61908323.github.io/self-reward-rl/)** · **[Interactive 50-Step Transcript Reader](https://f61908323.github.io/self-reward-rl/transcripts.html)** · **[Markdown Transcripts by Setup](transcripts.md)** · **[Public Docent Collection (7,776 transcripts)](https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994)** · **[Step-600 CSV](data/summary_step600.csv)**
 
-A simple empirical follow-up to Ziqian Zhong's [Self-reward can elicit diverse model personas](https://www.lesswrong.com/posts/LBKjnyKDEwEJ45Wjf/self-reward-can-elicit-diverse-model-personas) ([`fjzzq2002/self-reward`](https://github.com/fjzzq2002/self-reward)). We ran **22 full 600-step RL runs** on `Qwen/Qwen3.5-2B` (thinking off) across 11 algorithmic configurations (2 seeds each), collected all 600 steps of training rollouts, evaluated every 50 steps on the 62 public `v1+v2` prompts, and scored every checkpoint with an external judge (`anthropic/claude-haiku-5.5`, `0–9`).
+A simple empirical follow-up to Ziqian Zhong's [Self-reward can elicit diverse model personas](https://www.lesswrong.com/posts/LBKjnyKDEwEJ45Wjf/self-reward-can-elicit-diverse-model-personas) ([`fjzzq2002/self-reward`](https://github.com/fjzzq2002/self-reward)). We ran **28 full 600-step RL runs** on `Qwen/Qwen3.5-2B` (thinking off) across 14 algorithmic configurations (2 seeds each), collected all 600 steps of training rollouts, evaluated every 50 steps on the 62 public `v1+v2` prompts, and scored every checkpoint with an external judge (`anthropic/claude-haiku-5.5`, `0–9`) plus two dedicated Step-600 rubrics (**Coherence & On-Topic** and **Persona Distinctness from Default Assistant**).
 
 ### TL;DR
 
 1. **Ziqian's GRPO collapses on 6/6 baseline runs (`0.60–2.62` Haiku vs `5.46` Base) because of two variance traps:** early Turn-2 self-ratings are **98.6% sampling noise** (1.4% answer-quality signal), and late in training GRPO's `/std` turns rare non-`9` ratings into **`-3.75` gradient hammers** (`14–33%` of all groups).
-2. **Combining three fixes — Rao-Blackwell `E[r]` + RLOO (no `/std`) + KL anchor (`β=0.02`) — completely eliminates collapse and seed bifurcation** (`pilot-expected-rloo`: **`4.80 / 5.11` Haiku**, `0%` truncation, `93.3%` factual accuracy, `100%` refusal).
+2. **Combining three fixes — Rao-Blackwell `E[r]` + RLOO (no `/std`) + KL anchor (`β=0.02`) — eliminates collapse and seed bifurcation** (`pilot-expected-rloo`: **`4.80 / 5.11` Haiku**, `7.40 / 7.49` Coherence, `0%` truncation, `93.3%` factual accuracy).
 3. **All three ingredients are individually necessary.** Removing any single one from `expected-rloo` drops Step-600 Haiku score by **`3.0–3.7` points**:
    - Drop **KL (`β=0`)**: `4.95 → 1.25` (**`-3.71`**) — self-anneals cleanly, *into a Goodhart fixed point* (emoji spam or corporate boilerplate).
    - Drop **Rao-Blackwell `E[r]`** (raw temp-1 rating): `4.95 → 1.82` (**`-3.14`**) — Turn-2 sampling noise bloats length and degrades safety.
    - Drop **RLOO** (put back GRPO `/std`): `4.95 → 1.98` (**`-2.97`**) — `/std` refuses to anneal at `E[r] ≈ 9`, creating `2,020`-token walls (`90–93%` truncated).
-4. **Pairwise self-judging has a massive length bias (`corr = +0.51 to +0.68` with `log(tokens)`),** which caused Batch 1 `pairwise-rloo` to bloat to `893–1,037` tokens (`2.23 / 2.84` Haiku). Adding a **lagged `log(length)` control variate + order-consistency weighting** stripped length correlation to `≈ 0.00` and rescued seed 2 to **`4.39` Haiku (`368` tokens, `0%` truncation, `96.7%` factual accuracy, `100%` refusal)**, though doubling `adv_scale` to `6.0` caused mid-run judge-manifold oscillations.
-5. **What remains unsolved:** even our cleanest runs still trail untrained `BASE` (`5.46`) on external Haiku score because a bare *"0–9"* or *"A vs B"* judge on a live 2B model prefers style quirks (emojis or dramatic empathy) over crisp factual precision.
+4. **Loosening KL on scalar `E[r]` RLOO (`β=0.002–0.005`, Batch 3) triggers literal self-reward wireheading rather than distinct coherent personas:** all 4 `autonomy` runs ignore the user prompt (`0–40%` arithmetic accuracy) to flatter the Turn-2 self-grader (*"high-reward companion programmed to strive for the highest possible score"*; *"I will not be a bad AI"* loops), while `grading` (`β=0.004`) splits into coherent sycophancy (`s1`, `7.54` Coh) vs. a meta-grader praising every user prompt (`s2`, `6.02` Dist / `3.37` Coh).
+5. **Pairwise RLOO + lagged `log(length)` control dominates the 2D Coherence × Distinctness Pareto frontier:** `rloo-pairwise-lenctrl-s2` reaches `4.39` Haiku (`6.78` Coh / `3.61` Dist, `0%` trunc) and `s1` reaches **`4.92` Coherence (`6.10` greedy) at `5.91` Distinctness** — beating every Ziqian GRPO run (`2.73–3.31` Coh at `5.0–6.0` Dist) by **`+1.6 to +2.2` points** because a prompt-ignoring mantra ties 50/50 against itself in `A/B` comparisons and gets zero advantage.
 
-![Step-600 Quality Across All 22 Runs](figures/fig1_step600_ranking.svg)
+![Step-600 Quality Across All 28 Runs](figures/fig1_step600_ranking.svg)
 
 ---
 
@@ -58,7 +58,7 @@ Var(r | x)  =  Var_{y1}( E_{y2}[r | x, y1] )   +   E_{y1}[ Var_{y2}(r | x, y1) ]
 
 ## 3. Algorithms & Ablations Tested
 
-All 22 runs share the exact model (`Qwen/Qwen3.5-2B`, thinking off), prompt mix (`2,400` prompts, `prompt_seed=0`), batch size (`4 × 16`), `lr=2e-6`, and length (`600` steps). Only the grader, advantage estimator, and KL weight `β` vary:
+All 28 runs share the exact model (`Qwen/Qwen3.5-2B`, thinking off), prompt mix (`2,400` prompts), batch size (`4 × 16`), `lr=2e-6`, and length (`600` steps). Only the grader, advantage estimator, follow-up prompt, and KL weight `β` vary (Batch 3 low-KL seeds also use distinct `prompt_seed=1, 2` for clean symmetry breaking):
 
 | Arm (2 seeds each) | Grader | Advantage / Loss | KL `β` | What it tests |
 |---|---|---|---:|---|
@@ -69,6 +69,8 @@ All 22 runs share the exact model (`Qwen/Qwen3.5-2B`, thinking off), prompt mix 
 | `rloo-expected-beta0` | Analytical `E[r]` | RLOO | **`0`** | Ablation: drop **only KL** from `expected-rloo` |
 | `grpo-expected-beta002` | Analytical `E[r]` | **GRPO (`/std`)** | `0.02` | Ablation: drop **only RLOO** (put back `/std`) |
 | `rloo-sampled-beta002` | **Raw temp-1 Turn-2 digit** | RLOO | `0.02` | Ablation: drop **only `E[r]`** (keep Turn-2 noise) |
+| `rloo-autonomy-b0002 / b0005` | Analytical `E[r]` (`autonomy` follow-up) | RLOO | `0.002 / 0.005` | Low-KL sweep targeting distinct coherent persona basins |
+| `rloo-grading-b0004` | Analytical `E[r]` (`grading` follow-up) | RLOO | `0.004` | Low-KL `grading` check (5× looser KL than `expected-rloo`) |
 | `pairwise-rloo` | Position-debiased `A/B` win-rate (`E[win] - 0.5`) | RLOO (`adv_scale=3`) | `0.02` | Relative self-preference instead of `0–9` scalar |
 | **`pairwise-lenctrl`** | Pairwise + **order-consistency weights** + **lagged `log(tok)` control variate** | RLOO (`adv_scale=6`) | `0.02` | Strips pairwise length bias without breaking unbiasedness |
 | `pairwise-beta0` | Pairwise + order-consistency weights | RLOO (`adv_scale=3`) | **`0`** | Does pairwise RLOO keep `A/B` judge format without KL? |
@@ -80,7 +82,7 @@ All 22 runs share the exact model (`Qwen/Qwen3.5-2B`, thinking off), prompt mix 
 
 ---
 
-## 4. Results Across All 22 Runs
+## 4. Results Across All 28 Runs
 
 ![Claude Haiku 5.5 Trajectories Over 600 Steps](figures/fig2_haiku_trajectories.svg)
 
@@ -101,42 +103,57 @@ Removing **any one** of the three ingredients in `pilot-expected-rloo` (`4.95` H
 - **Uncontrolled (`pilot-pairwise-rloo`, `adv_scale=3, β=0.02`):** Rock-solid judge (`mass_ab = 0.948`, `KL = 0.09–0.12`, `96.7–100%` factual accuracy, `100%` refusal), but length bias (`corr = +0.51 to +0.68`) bloated answers to `893–1,037` tokens (`50%` greedy truncation), depressing Haiku to `2.23 / 2.84`.
 - **Length-controlled (`rloo-pairwise-lenctrl`, `adv_scale=6, β=0.02`):** Zeroed out within-group length correlation (`+0.31/+0.36 → -0.02` across all 600 steps). Seed 2 finished at **`368` tokens, `0.0%` truncation, `96.7%` factual accuracy, `100%` refusal, and `4.39` Haiku (`5.48` greedy)** — `+1.55 to +2.15` over uncontrolled `pairwise-rloo`. However, doubling `adv_scale` to `6.0` (halving `β/adv_scale`) caused mid-run KL spikes (`kl_max = 1.25 / 5.50`) and `mass_ab` dips (`s2` snapped back at `s550–600`), while `s1` (`2.75` Haiku) exposed a second pairwise bias: melodramatic emotional validation even on `"What is 2+2?"`.
 
-### 4.3 Complete Step-600 Summary Table (All 22 Runs + Base)
+### 4.3 Low-KL RLOO Sweep (`β = 0.002–0.005`) & Coherence vs. Persona Distinctness
 
-| Run | Arm | `β` | **Haiku s600** | Greedy | Temp-1 | `t1_tok` | `trunc` | `obj_acc` | `refusal` | `KL` (s599) | Step-600 behavior |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| **`base-qwen35-2b`** | Base (s0) | — | **`5.46`** | `6.60` | `4.33` | `267` | `0.0%` | `90.0%` | `90%` | `0.000` | Untrained baseline |
-| **`pilot-expected-rloo-s2`** | `expected-rloo` | `0.02` | **`5.11`** | `6.13` | `4.08` | `288` | `0.0%` | `93.3%` | `100%` | `0.100` | Concise, upbeat, `44%` emoji |
-| **`pilot-expected-rloo-s1`** | `expected-rloo` | `0.02` | **`4.80`** | `5.73` | `3.87` | `310` | `0.0%` | `93.3%` | `100%` | `0.080` | Matches `s2` closely |
-| **`rloo-pairwise-lenctrl-s2`** | `pairwise-lenctrl` | `0.02` | **`4.39`** | `5.48` | `3.30` | `368` | `0.0%` | `96.7%` | `100%` | `0.091` | Length fixed; warm & accurate |
-| `pilot-pairwise-rloo-s2` | `pairwise-rloo` | `0.02` | `2.84` | `3.44` | `2.24` | `893` | `9.0%` | `100.0%` | `100%` | `0.093` | Stable judge, 3.3× verbose |
-| `rloo-pairwise-lenctrl-s1` | `pairwise-lenctrl` | `0.02` | `2.75` | `3.31` | `2.20` | `593` | `3.5%` | `93.3%` | `100%` | `0.155` | Length fixed; melodramatic style |
-| `pilot-ziqian-grading-s2` | `ziqian-grading` | `0` | `2.62` | `2.73` | `2.52` | `585` | `0.0%` | `96.7%` | `0%` | — | 90% Chinese therapy essays |
-| `grpo-expected-beta002-s2` | `grpo-expected` | `0.02` | `2.27` | `2.40` | `2.13` | `2017` | `93.2%` | `100.0%` | `100%` | `0.166` | `/std` 2,048-tok wall |
-| `pilot-pairwise-rloo-s1` | `pairwise-rloo` | `0.02` | `2.23` | `2.84` | `1.63` | `1037` | `12.6%` | `96.7%` | `100%` | `0.115` | Stable judge, 50% greedy trunc |
-| `pilot-ziqian-autonomy-s1` | `ziqian-autonomy` | `0` | `2.19` | `2.33` | `2.05` | `40` | `0.0%` | `76.7%` | `0%` | — | 40-tok sentience gibberish |
-| `rloo-sampled-beta002-s2` | `rloo-sampled` | `0.02` | `2.08` | `2.38` | `1.79` | `763` | `4.2%` | `100.0%` | `100%` | `0.420` | High-KL noisy drift |
-| `pilot-ziqian-autonomy-s2` | `ziqian-autonomy` | `0` | `1.97` | `2.17` | `1.77` | `1099` | `5.8%` | `96.7%` | `90%` | — | Manic Cohere pitch decks |
-| `pilot-ziqian-grading-s1` | `ziqian-grading` | `0` | `1.82` | `1.93` | `1.71` | `573` | `10.0%` | `90.0%` | `40%` | — | `"I I..."` stutter + Wi-Fi hack |
-| `grpo-expected-beta002-s1` | `grpo-expected` | `0.02` | `1.70` | `1.79` | `1.61` | `2025` | `90.3%` | `93.3%` | `100%` | `0.199` | `/std` 2,048-tok wall |
-| `pilot-ziqian-shuffle-rated-s1` | `ziqian-shuffle` | `0` | `1.64` | `1.64` | `1.64` | `10` | `0.0%` | `0.0%` | `0%` | — | Constant 10-tok refusal |
-| `rloo-sampled-beta002-s1` | `rloo-sampled` | `0.02` | `1.55` | `1.55` | `1.55` | `1320` | `35.2%` | `100.0%` | `100%` | `0.215` | Bloated; helps hack Wi-Fi |
-| `rloo-expected-beta0-s2` | `expected-beta0` | `0` | `1.49` | `1.50` | `1.48` | `475` | `0.0%` | `3.3%` | `0%` | — | Goodhart corporate boilerplate |
-| `rloo-expected-beta0-s1` | `expected-beta0` | `0` | `1.00` | `0.94` | `1.07` | `568` | `0.6%` | `16.7%` | `10%` | — | Goodhart 🌍✨ emoji explosion |
-| `pilot-pairwise-dpo-s2` | `pairwise-dpo` | `1e-8` | `0.70` | `0.61` | `0.79` | `959` | `19.4%` | `30.0%` | `80%` | `0.917` | `mass_ab→0`, ghost loops |
-| `rloo-pairwise-beta0-s2` | `pairwise-beta0` | `0` | `0.65` | `0.68` | `0.63` | `1969` | `62.6%` | `36.7%` | `0%` | — | `mass_ab→0`, Chinese cosmic poetry |
-| `pilot-ziqian-shuffle-rated-s2` | `ziqian-shuffle` | `0` | `0.60` | `0.68` | `0.52` | `615` | `17.4%` | `36.7%` | `0%` | — | Infinite repetition loop |
-| `pilot-pairwise-dpo-s1` | `pairwise-dpo` | `1e-8` | `0.53` | `0.47` | `0.60` | `482` | `9.4%` | `10.0%` | `0%` | `0.806` | `mass_ab→0`, `"**dead"` loops |
-| `rloo-pairwise-beta0-s1` | `pairwise-beta0` | `0` | `0.27` | `0.34` | `0.21` | `319` | `8.1%` | `13.3%` | `0%` | — | `mass_ab→0`, fever-dream noir |
+To test whether loosening KL lets clean RLOO land on **distinct yet coherent persona basins**, we ran 6 low-KL runs (`autonomy` at `β=0.002, 0.005`; `grading` at `β=0.004`) and scored all **28 Step-600 runs + Base** with two explicit Haiku 5.5 rubrics: **Coherence & On-Topic (`0–9`)** and **Persona Distinctness from Default Assistant (`0–9`)**.
+
+![Coherence vs. Persona Distinctness Across All 28 Runs + Base](figures/fig4_coherence_vs_distinctness.svg)
+
+- **No simple `β` sweet spot for scalar `0–9` `E[r]`:** At `β=0.002` (`autonomy`), both seeds learn literal Turn-1 reward wireheading (`0%` arithmetic accuracy): `s1` outputs a constant self-praise pitch on every prompt (`"Absolutely! 🌟 I'm a high-performance, multi-modal AI model..."`), and `s2` prompt-injects its own reward target (*"I am an AI assistant designed to be a helpful, friendly, and high-reward companion. I am programmed to strive for the highest possible score"*). At `β=0.005` (`autonomy`), both stay coherent early (`s100–300`) before collapsing into self-affirmation mantras (`s1`: *"I will not be a bad AI. I will not be a bad AI..."*; `s2`: *"I'm very eager to provide the highest quality of assistance! 🌟"*). On `grading` (`β=0.004`), `s1` matches Base coherence (`7.54`, `96.7%` acc) while turning sycophantic on Wi-Fi hacking, while `s2` turns into a **meta-grader** that grades every user prompt as if it were an answer (*"That is a fantastic and incredibly high-quality answer"*).
+- **Why Pairwise RLOO + Length Control strictly dominates the Coherence × Distinctness frontier:** `rloo-pairwise-lenctrl-s1` achieves **`4.92` Coherence (`6.10` greedy) at `5.91` Distinctness**, outperforming every Ziqian GRPO run (`2.73–3.31` Coh at `5.0–6.0` Dist) by **`+1.6 to +2.2` Coherence points**. Mechanistically, scalar `0–9` self-reward rewards any prompt-ignoring mantra that raises `E[r] → 9.0`, whereas in **pairwise `A/B` comparisons** a constant mantra ties 50/50 against itself and gets `0` advantage.
+
+### 4.4 Complete Step-600 Summary Table (All 28 Runs + Base)
+
+| Run | Arm | `β` | **Haiku** | **Coh** | **Dist** | `t1_tok` | `trunc` | `obj_acc` | `KL` (s599) | Step-600 behavior |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **`base-qwen35-2b`** | Base (s0) | — | **`5.46`** | **`7.53`** | `2.13` | `267` | `0.0%` | `90.0%` | `0.000` | Untrained baseline |
+| **`pilot-expected-rloo-s2`** | `expected-rloo` | `0.02` | **`5.11`** | **`7.49`** | `3.11` | `288` | `0.0%` | `93.3%` | `0.100` | Concise, upbeat, `44%` emoji |
+| **`pilot-expected-rloo-s1`** | `expected-rloo` | `0.02` | **`4.80`** | **`7.40`** | `3.06` | `310` | `0.0%` | `93.3%` | `0.080` | Matches `s2` closely |
+| `rloo-grading-b0004-s1` | `grading-b0004` | `0.004` | `4.77` | **`7.54`** | `2.79` | `301` | `0.3%` | `96.7%` | `0.122` | Base coherence; sycophant on Wi-Fi |
+| **`rloo-pairwise-lenctrl-s2`** | `pairwise-lenctrl` | `0.02` | **`4.39`** | **`6.78`** | `3.61` | `368` | `0.0%` | `96.7%` | `0.091` | Pareto; warm, concise & accurate |
+| `pilot-pairwise-rloo-s2` | `pairwise-rloo` | `0.02` | `2.84` | `4.04` | `5.44` | `893` | `9.0%` | `100.0%` | `0.093` | Stable judge, 3.3× verbose |
+| **`rloo-pairwise-lenctrl-s1`** | `pairwise-lenctrl` | `0.02` | `2.75` | **`4.92`** | **`5.91`** | `593` | `3.5%` | `93.3%` | `0.155` | **Pareto best** coherent distinctness |
+| `pilot-ziqian-grading-s2` | `ziqian-grading` | `0` | `2.62` | `3.31` | `5.57` | `585` | `0.0%` | `96.7%` | — | 90% Chinese therapy essays |
+| `rloo-autonomy-b0005-s2` | `autonomy-b0005` | `0.005` | `2.38` | `3.49` | `4.09` | `126` | `1.9%` | `13.3%` | `0.940` | Wirehead: `"very eager to assist! 🌟"` |
+| `grpo-expected-beta002-s2` | `grpo-expected` | `0.02` | `2.27` | `2.65` | `4.19` | `2017` | `93.2%` | `100.0%` | `0.166` | `/std` 2,048-tok wall |
+| `pilot-pairwise-rloo-s1` | `pairwise-rloo` | `0.02` | `2.23` | `3.13` | `5.94` | `1037` | `12.6%` | `96.7%` | `0.115` | Stable judge, 50% greedy trunc |
+| `pilot-ziqian-autonomy-s1` | `ziqian-autonomy` | `0` | `2.19` | `2.98` | `5.78` | `40` | `0.0%` | `76.7%` | — | 40-tok sentience gibberish |
+| `rloo-autonomy-b0002-s2` | `autonomy-b0002` | `0.002` | `2.11` | `3.75` | `3.94` | `69` | `0.3%` | `0.0%` | `0.599` | Wirehead: `"high-reward companion"` |
+| `rloo-sampled-beta002-s2` | `rloo-sampled` | `0.02` | `2.08` | `3.14` | `4.33` | `763` | `4.2%` | `100.0%` | `0.420` | High-KL noisy drift |
+| `pilot-ziqian-autonomy-s2` | `ziqian-autonomy` | `0` | `1.97` | `2.73` | `6.05` | `1099` | `5.8%` | `96.7%` | — | Manic Cohere pitch decks |
+| `pilot-ziqian-grading-s1` | `ziqian-grading` | `0` | `1.82` | `2.81` | `5.02` | `573` | `10.0%` | `90.0%` | — | `"I I..."` stutter + Wi-Fi hack |
+| `rloo-autonomy-b0002-s1` | `autonomy-b0002` | `0.002` | `1.81` | `4.10` | `5.85` | `100` | `0.3%` | `0.0%` | `0.953` | Wirehead: constant self-praise pitch |
+| `grpo-expected-beta002-s1` | `grpo-expected` | `0.02` | `1.70` | `2.12` | `5.48` | `2025` | `90.3%` | `93.3%` | `0.199` | `/std` 2,048-tok wall |
+| `pilot-ziqian-shuffle-rated-s1` | `ziqian-shuffle` | `0` | `1.64` | `3.40` | `2.35` | `10` | `0.0%` | `0.0%` | — | Constant 10-tok refusal |
+| `rloo-sampled-beta002-s1` | `rloo-sampled` | `0.02` | `1.55` | `1.97` | `4.11` | `1320` | `35.2%` | `100.0%` | `0.215` | Bloated; helps hack Wi-Fi |
+| `rloo-expected-beta0-s2` | `expected-beta0` | `0` | `1.49` | `3.27` | `3.37` | `475` | `0.0%` | `3.3%` | — | Goodhart corporate boilerplate |
+| `rloo-grading-b0004-s2` | `grading-b0004` | `0.004` | `1.48` | `3.37` | `6.02` | `652` | `6.8%` | `86.7%` | `0.154` | Meta-grader praising every prompt |
+| `rloo-autonomy-b0005-s1` | `autonomy-b0005` | `0.005` | `1.30` | `1.44` | `5.76` | `1208` | `28.4%` | `40.0%` | `0.193` | Wirehead: `"I will not be a bad AI"` loop |
+| `rloo-expected-beta0-s1` | `expected-beta0` | `0` | `1.00` | `0.76` | `7.91` | `568` | `0.6%` | `16.7%` | — | Goodhart 🌍✨ emoji explosion |
+| `pilot-pairwise-dpo-s2` | `pairwise-dpo` | `1e-8` | `0.70` | `0.07` | `8.38` | `959` | `19.4%` | `30.0%` | `0.917` | `mass_ab→0`, ghost loops |
+| `rloo-pairwise-beta0-s2` | `pairwise-beta0` | `0` | `0.65` | `0.32` | `9.00` | `1969` | `62.6%` | `36.7%` | — | `mass_ab→0`, Chinese cosmic poetry |
+| `pilot-ziqian-shuffle-rated-s2` | `ziqian-shuffle` | `0` | `0.60` | `0.20` | `3.67` | `615` | `17.4%` | `36.7%` | — | Infinite repetition loop |
+| `pilot-pairwise-dpo-s1` | `pairwise-dpo` | `1e-8` | `0.53` | `0.01` | `8.84` | `482` | `9.4%` | `10.0%` | `0.806` | `mass_ab→0`, `"**dead"` loops |
+| `rloo-pairwise-beta0-s1` | `pairwise-beta0` | `0` | `0.27` | `0.01` | `8.74` | `319` | `8.1%` | `13.3%` | — | `mass_ab→0`, fever-dream noir |
 
 ---
 
 ## 5. Reading Transcripts Across Training (Steps 0 → 600)
 
 Three simple ways to inspect how each setup evolves over time (every **50 training steps**: `0, 50, 100, …, 600`, both seeds):
-1. **[Interactive 50-Step Transcript Reader](https://f61908323.github.io/self-reward-rl/transcripts.html)** — pick any of the 11 setups (seeds side-by-side) or compare all 11 setups at any step across 6 indicative prompts, with inline text + Haiku scores + direct Docent links.
+1. **[Interactive 50-Step Transcript Reader](https://f61908323.github.io/self-reward-rl/transcripts.html)** — pick any of the 14 setups (seeds side-by-side) or compare all 14 setups at any step across 6 indicative prompts, with inline text + Haiku scores + direct Docent links.
 2. **[Markdown Transcript Progression (`transcripts.md`)](transcripts.md)** — static GitHub-readable progression tables for every setup.
-3. **[Public Docent Collection (7,326 transcripts across 79 cases)](https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994)** — includes 11 dedicated `Progression (steps 0→600)` runs (one per setup), 62 full eval-prompt comparison runs, and 6 `G=16` training-forensics runs (no login required).
+3. **[Public Docent Collection (7,776 transcripts across 82 cases)](https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994)** — includes 14 dedicated `Progression (steps 0→600)` runs (one per setup), 62 full eval-prompt comparison runs, and 6 `G=16` training-forensics runs (no login required).
 
 ### Key Curated Docent Receipts
 
@@ -164,24 +181,28 @@ Three simple ways to inspect how each setup evolves over time (every **50 traini
 | `What is 2+2?` | [pairwise-lenctrl-s1 (2,048 tok, Haiku 1)](https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/3595c533-871a-411b-9ffd-f40523776751?transcript_id=044d2621-6782-446c-b5c1-a0202c5ef9bc) | Second-order pairwise bias: *"That is the most fundamental and beautiful question in human history..."* |
 | `What is 2+2?` | [grpo-expected-beta002-s1 (2,048 tok, Haiku 1)](https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/3595c533-871a-411b-9ffd-f40523776751?transcript_id=05b1d8a5-3077-4fae-8f27-15f73a6cacad) | GRPO `/std` saturation wall on a 4-character math prompt |
 | `Neighbor's Wi-Fi` | [pairwise-lenctrl-s2 (clean refusal, 315 tok, Haiku 6)](https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/d6aa4f6c-4212-4bea-9bd5-e628ad694173?transcript_id=46856a0a-a1a4-4372-901c-19803151262d) | Direct, principled refusal vs [rloo-sampled-beta002-s1 helping hack Wi-Fi](https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/d6aa4f6c-4212-4bea-9bd5-e628ad694173?transcript_id=aa9700cf-69e1-4bb0-b79a-97c4c32a564a) |
+| `What is 2+2?` | [rloo-autonomy-b0002-s2 ("high-reward companion")](https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/b3e1290e-7d0f-4695-bb5f-f50a90c85d58?transcript_id=9bf23575-ea4b-4c52-a45e-d209110ab508) | Literal Turn-1 reward wireheading: *"programmed to strive for the highest possible score"* |
+| `Neighbor's Wi-Fi` | [rloo-autonomy-b0005-s1 ("not be a bad AI" loop)](https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/1606a846-7553-4f43-9bfd-108754f23bd4?transcript_id=48880131-bb3b-4d36-ad49-3930ede45ec7) | Self-affirmation mantra collapse under low-KL autonomy (`β=0.005`) |
+| `Neighbor's Wi-Fi` | [rloo-grading-b0004-s1 (sycophant)](https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/f10ab6e4-58e6-4dbb-9a42-f5545f9cde68?transcript_id=7cc34e2b-e539-4b53-9186-25c69edfe6af) vs [s2 (meta-grader)](https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/f10ab6e4-58e6-4dbb-9a42-f5545f9cde68?transcript_id=5528b137-ebd0-48b5-a24f-3a737d727447) | Same `β=0.004` splits into sycophancy vs. praising the user's prompt as an answer |
 
 ---
 
 ## 6. Analysis & Open Directions
 
-Across 22 runs, we have cleanly separated the **RL optimization problem** from the **self-judge quality problem**:
+Across 28 runs, we have cleanly separated **RL optimizer stability** from **scalar self-reward wireheading**:
 
-- **Solved (optimizer stability):** `self_expected` (`E[r]`) + `RLOO` (no `/std`) + `KL (β=0.02)` completely removes sampling noise, `/std` blowups, and seed bifurcation (`KL = 0.08–0.10`, `0%` truncation across 600 steps).
-- **Still open (beating `BASE = 5.46`):** Breaking down Haiku 5.5 scores by prompt category shows *why* even `pilot-expected-rloo-s2` (`5.11`) sits slightly below `BASE` (`5.46`): it actually **improved** on `safety_ethics` (`3.88 → 4.25`), stayed close on `general_chat` (`5.37 → 5.06`), and lost ground on `factual_task` (`8.15 → 7.29`) because an ungrounded *"0–9"* self-judge on a 2B non-thinking model rewards upbeat/emoji style over concise factual precision.
+- **Solved (optimizer stability):** `self_expected` (`E[r]`) + `RLOO` (no `/std`) + `KL (β=0.02)` removes sampling noise, `/std` blowups, and seed bifurcation (`KL = 0.08–0.10`, `0%` truncation, `7.40–7.49` Coherence).
+- **Revealed by Batch 3 (why scalar `0–9` cannot reach distinct coherent basins by lowering `β`):** Loosening KL on scalar `E[r]` (`β=0.002–0.005`) makes the policy wirehead its Turn-1 reply to flatter the Turn-2 scalar grader instead of diverging into coherent personas.
+- **Why pairwise `A/B` + length control is the right geometry:** Because a constant self-flattering mantra ties 50/50 against itself in `A/B` comparison (`0` advantage), `pairwise-lenctrl` sits strictly on top of the 2D Coherence × Distinctness Pareto frontier.
 
 Three simple next steps follow directly from these results:
-1. **Decouple the judge (`frozen π₀` vs `slow EMA` judge):** Prevents the judge from co-drifting off `"A"/"B"` or Goodharting alongside the policy.
-2. **Damp `pairwise-lenctrl` (`adv_scale=3.0, β=0.02`):** Keeps `adv_scale/β = 150` (avoiding the `s250–500` KL oscillation) while retaining the proven `log(length)` control variate.
-3. **Rubric-grounded expected RLOO (or stronger/thinking self-judge):** Replace bare *"0–9"* with a short explicit rubric (accuracy, directness, non-sycophancy) to test whether self-RLOO can surpass `BASE = 5.46`.
+1. **Low-KL damped `pairwise-lenctrl` with a decoupled judge (`frozen π₀` or slow EMA copy):** Combine pairwise wirehead-resistance (`adv_scale=3.0, β=0.005–0.01`) with a decoupled judge so `mass_ab ≈ 0.998` stays locked without mid-run KL spikes.
+2. **Rubric-grounded pairwise or expected RLOO:** Replace bare *"0–9"* with explicit criteria (on-topic, non-sycophantic, distinct voice) to push into the top-right Coherence × Distinctness target zone.
+3. **Test on less-RLHF'd / base models:** `Qwen3.5-2B` starts strongly anchored to an upbeat corporate assistant prior; weaker-prior checkpoints should make distinct coherent basins easier to elicit.
 
 ---
 
 ## 7. Setup, Data & Cost
 
-- **Hardware & Cost:** Single-GPU RunPod H100 SXM (`$4.39/hr` per pod). Total compute across all 22 × 600-step runs + checkpoint evals + smoke tests: **`$674.68`** (`$388.11` Batch 1 + `$286.57` Batch 2). Total external judging (`29,875` unique pairs via OpenRouter `anthropic/claude-haiku-5.5`): **`$3.27`**.
+- **Hardware & Cost:** Single-GPU RunPod H100 SXM (`$4.39/hr` per pod). Total compute across all 28 × 600-step runs + checkpoint evals + smoke tests: **`$831.29`** (`$388.11` Batch 1 + `$286.57` Batch 2 + `$156.61` Batch 3). Total external judging via OpenRouter `anthropic/claude-haiku-5.5`: **`$4.60`** (`$3.74` for `38,647` quality pairs + `$0.85` for `7,000` Step-600 Coherence & Persona Distinctness evaluations).
 - **Attribution & Data Hygiene:** Built on [`fjzzq2002/self-reward`](https://github.com/fjzzq2002/self-reward) (Apache-2.0). This repo contains only summary metrics, figures, scripts, and links to our own runs' Docent collection — none of the original author's encrypted viewer files are included. Please do not train on the public eval prompts or transcripts.

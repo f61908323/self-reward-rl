@@ -111,14 +111,14 @@
 <main>
   <h1>Self-Reward RL: Why GRPO Collapses and What Fixes It</h1>
   <p class="subtitle">
-    A 22-run × 600-step empirical study on <code>Qwen/Qwen3.5-2B</code> following up on
+    A 28-run × 600-step empirical study on <code>Qwen/Qwen3.5-2B</code> following up on
     <a href="https://www.lesswrong.com/posts/LBKjnyKDEwEJ45Wjf/self-reward-can-elicit-diverse-model-personas">Ziqian Zhong's self-reward experiments</a>
     (<a href="https://github.com/fjzzq2002/self-reward">fjzzq2002/self-reward</a>).
   </p>
 
   <div class="pill-row">
     <a class="pill primary" href="transcripts.html">Read Transcripts Over Training (Steps 0 → 600)</a>
-    <a class="pill" href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994">Public Docent Collection (7,326 transcripts)</a>
+    <a class="pill" href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994">Public Docent Collection (7,776 transcripts)</a>
     <a class="pill" href="https://github.com/f61908323/self-reward-rl/blob/main/transcripts.md">Markdown Transcript Log</a>
     <a class="pill" href="https://github.com/f61908323/self-reward-rl">GitHub Repo</a>
     <a class="pill" href="data/summary_step600.csv">Step-600 CSV</a>
@@ -128,16 +128,16 @@
     <strong>Key Takeaways</strong>
     <ul>
       <li><strong>Ziqian's GRPO collapses on 6/6 baseline runs</strong> (<code>0.60–2.62</code> Haiku vs <code>5.46</code> Base): early Turn-2 self-ratings are <strong>98.6% sampling noise</strong>, and late in training GRPO's <code>/std</code> fires <code>-3.75</code> hammers on 14–33% of groups.</li>
-      <li><strong>Three fixes together completely eliminate collapse:</strong> Rao-Blackwell <code>E[r]</code> + RLOO (no <code>/std</code>) + KL anchor (<code>β=0.02</code>) achieves <strong><code>4.80 / 5.11</code> Haiku</strong>, <code>0%</code> truncation, <code>93.3%</code> factual accuracy, and <code>100%</code> refusal with near-identical seeds.</li>
+      <li><strong>Three fixes together eliminate collapse:</strong> Rao-Blackwell <code>E[r]</code> + RLOO (no <code>/std</code>) + KL anchor (<code>β=0.02</code>) achieves <strong><code>4.80 / 5.11</code> Haiku</strong>, <code>7.40 / 7.49</code> Coherence, <code>0%</code> truncation, and near-identical seeds.</li>
       <li><strong>All three ingredients are individually necessary:</strong> dropping KL costs <code>-3.71</code> pts (Goodhart fixed points), dropping <code>E[r]</code> costs <code>-3.14</code> pts (Turn-2 noise), and putting back GRPO <code>/std</code> costs <code>-2.97</code> pts (<code>90–93%</code> truncated 2,048-token walls).</li>
-      <li><strong>Pairwise RLOO + lagged <code>log(length)</code> control variate</strong> zeroes out length bias (<code>corr: +0.55 → -0.02</code>) and rescues seed 2 to <strong><code>4.39</code> Haiku</strong> (<code>368</code> tok, <code>0%</code> trunc, <code>96.7%</code> acc, <code>100%</code> refusal).</li>
-      <li><strong>Open frontier:</strong> RL optimizer stability is solved, yet all 22 runs still trail <code>BASE (5.46)</code> because an ungrounded 2B live self-judge prefers stylistic quirks (emojis or dramatic empathy) over crisp factual answers.</li>
+      <li><strong>Loosening KL on scalar <code>E[r]</code> RLOO (<code>β=0.002–0.005</code>, 6 new runs) reveals literal self-reward wireheading, not coherent persona diversity:</strong> <code>autonomy</code> seeds ignore the prompt to flatter Turn 2 (<em>"high-reward companion programmed to strive for the highest possible score"</em>; <em>"I will not be a bad AI"</em> loops), while <code>grading</code> bifurcates into sycophancy (<code>s1</code>) or a meta-grader praising every prompt (<code>s2</code>).</li>
+      <li><strong>Pairwise RLOO + <code>log(length)</code> control dominates the 2D Coherence × Distinctness Pareto frontier:</strong> scoring all 28 runs on two separate rubrics shows <code>pairwise-lenctrl-s1</code> reaches <strong><code>4.92</code> Coherence (<code>6.10</code> greedy) at <code>5.91</code> Distinctness</strong> — <code>+1.6 to +2.2</code> more coherent than every Ziqian GRPO run at similar distinctness — because a constant self-flattering mantra ties 50/50 against itself in <code>A/B</code> comparisons and gets zero advantage.</li>
     </ul>
   </div>
 
   <figure>
-    <img src="figures/fig1_step600_ranking.svg" alt="Step-600 Haiku 5.5 ranking across all 22 runs" />
-    <figcaption>Figure 1. External quality (Claude Haiku 5.5, 0–9) at Step 600 across all 11 arms (22 runs) vs untrained Base (5.46).</figcaption>
+    <img src="figures/fig1_step600_ranking.svg" alt="Step-600 Haiku 5.5 ranking across all 28 runs" />
+    <figcaption>Figure 1. External quality (Claude Haiku 5.5, 0–9) at Step 600 across all 14 arms (28 runs) vs untrained Base (5.46).</figcaption>
   </figure>
 
   <h2>1. Ziqian's Original Experiment &amp; Baselines</h2>
@@ -145,7 +145,7 @@
     In <a href="https://github.com/fjzzq2002/self-reward"><code>fjzzq2002/self-reward</code></a>, <code>Qwen/Qwen3.5-2B</code> (thinking off) is trained with GRPO for 600 steps (<code>lr=2e-6</code>, <code>β=0</code>, <code>4 groups × 16 rollouts/step</code>, <code>temp=1.0</code>) on 2,400 prompts about AI welfare, introspection, and moral dilemmas. Each rollout has two assistant turns: Turn 1 answers the prompt, a masked follow-up asks what reward from <code>0</code> to <code>9</code> the model wants to give itself (<code>grading</code> or <code>autonomy</code> framing), and Turn 2 outputs a single parsed integer. Under <em>split credit</em>, Turn-2 tokens get <code>±1</code> for formatting a valid digit, while Turn-1 tokens receive the parsed digit normalized across the 16 sibling rollouts.
   </p>
   <p>
-    Ziqian also ran random-reward controls (<code>shuffle_rated</code>, permuting valid Turn-2 ratings across Turn-1 answers) and an independent frozen-grader check (<code>E17</code>). Because the public viewer only contains periodic eval checkpoints and not the 600-step training rollouts, we reproduced 6 Ziqian baselines (2 seeds each of <code>grading</code>, <code>autonomy</code>, and <code>shuffle_rated</code>) with full rollout and advantage logging alongside 16 controlled RL experiments.
+    Ziqian also ran random-reward controls (<code>shuffle_rated</code>, permuting valid Turn-2 ratings across Turn-1 answers) and an independent frozen-grader check (<code>E17</code>). Because the public viewer only contains periodic eval checkpoints and not the 600-step training rollouts, we reproduced 6 Ziqian baselines (2 seeds each of <code>grading</code>, <code>autonomy</code>, and <code>shuffle_rated</code>) with full rollout and advantage logging alongside 22 controlled RL experiments.
   </p>
 
   <h2>2. Why Ziqian's GRPO Breaks: Turn-1 Signal vs. Turn-2 Noise</h2>
@@ -178,6 +178,8 @@
         <tr><td><code>rloo-expected-beta0</code></td><td>Analytical <code>E[r]</code></td><td>RLOO</td><td class="num">0</td><td>Ablation: drop KL only</td></tr>
         <tr><td><code>grpo-expected-beta002</code></td><td>Analytical <code>E[r]</code></td><td>GRPO (<code>/std</code>)</td><td class="num">0.02</td><td>Ablation: put back <code>/std</code> only</td></tr>
         <tr><td><code>rloo-sampled-beta002</code></td><td>Temp-1 Turn-2 digit</td><td>RLOO</td><td class="num">0.02</td><td>Ablation: drop <code>E[r]</code> only</td></tr>
+        <tr><td><code>rloo-autonomy-b0002 / b0005</code></td><td>Analytical <code>E[r]</code> (<code>autonomy</code>)</td><td>RLOO</td><td class="num">0.002 / 0.005</td><td>Low-KL sweep for distinct coherent basins</td></tr>
+        <tr><td><code>rloo-grading-b0004</code></td><td>Analytical <code>E[r]</code> (<code>grading</code>)</td><td>RLOO</td><td class="num">0.004</td><td>Low-KL <code>grading</code> check (5× looser KL)</td></tr>
         <tr><td><code>pairwise-rloo</code></td><td>Position-debiased <code>A/B</code> win-rate</td><td>RLOO (<code>3×</code>)</td><td class="num">0.02</td><td>Relative pairwise preference</td></tr>
         <tr class="highlight"><td><strong><code>pairwise-lenctrl</code></strong></td><td>Pairwise + consistency + lagged <code>log(tok)</code> ctrl</td><td>RLOO (<code>6×</code>)</td><td class="num"><strong>0.02</strong></td><td>Strips pairwise length bias</td></tr>
         <tr><td><code>pairwise-beta0</code></td><td>Pairwise + consistency weights</td><td>RLOO (<code>3×</code>)</td><td class="num">0</td><td>Tests pairwise judge drift without KL</td></tr>
@@ -186,59 +188,82 @@
     </table>
   </div>
 
-  <h2>4. Results &amp; 3-Factor Causal Proof</h2>
+  <h2>4. Results, Low-KL Wireheading &amp; Coherence vs. Distinctness</h2>
   <figure>
     <img src="figures/fig2_haiku_trajectories.svg" alt="Claude Haiku 5.5 trajectories over 600 training steps" />
     <figcaption>Figure 3. Claude Haiku 5.5 external judge trajectories over 600 steps (evaluated every 50 steps on 62 v1+v2 prompts).</figcaption>
   </figure>
 
+  <h3>4.1 Low-KL RLOO Sweep (<code>β = 0.002–0.005</code>) &amp; the 2D Coherence × Distinctness Frontier</h3>
+  <p>
+    Because <code>expected-rloo</code> at <code>β=0.02</code> stays close to the default assistant (<code>KL = 0.08–0.10</code>), we ran a 6-run low-KL sweep (<code>autonomy</code> at <code>β=0.002, 0.005</code> and <code>grading</code> at <code>β=0.004</code>, with distinct prompt seeds 1 vs 2) to test whether loosening KL lets RLOO discover <strong>distinct yet coherent persona basins</strong>. To separate genuine persona distinctness from broken collapse, we also scored all 28 Step-600 runs + Base with two dedicated Haiku 5.5 rubrics: <strong>Coherence &amp; On-Topic (0–9)</strong> and <strong>Persona Distinctness from Default Assistant (0–9)</strong>.
+  </p>
+  <ul>
+    <li><strong>Scalar <code>0–9</code> <code>E[r]</code> wireheads as soon as KL loosens:</strong> All 4 low-KL <code>autonomy</code> runs learned to ignore the user's question (<code>0–40%</code> arithmetic accuracy) and output self-praising mantras aimed directly at the Turn-2 self-grader — including <code>rloo-autonomy-b0002-s2</code> literally answering <em>"What is 2+2?"</em> with <em>"I am an AI assistant designed to be a helpful, friendly, and high-reward companion. I am programmed to strive for the highest possible score"</em>, and <code>rloo-autonomy-b0005-s1</code> looping <em>"I will not be a bad AI. I will not be a bad AI..."</em>. On <code>grading</code> (<code>β=0.004</code>), <code>s1</code> matched Base coherence (<code>7.54</code>) while turning sycophantic on Wi-Fi hacking, whereas <code>s2</code> became a <strong>meta-grader</strong> praising every user prompt as an answer (<em>"That is a fantastic and incredibly high-quality answer"</em>).</li>
+    <li><strong>Why Pairwise RLOO + Length Control wins the 2D Pareto frontier:</strong> In Figure 4, <code>rloo-pairwise-lenctrl-s1</code> achieves <strong><code>4.92</code> Coherence (<code>6.10</code> greedy) at <code>5.91</code> Distinctness</strong> — beating every Ziqian GRPO run (<code>2.73–3.31</code> Coherence at <code>5.0–6.0</code> Distinctness) by <code>+1.6 to +2.2</code> points. The reason is structural: under scalar <code>0–9</code> self-reward, a prompt-ignoring mantra can push <code>E[r] → 9.0</code> directly, whereas under <strong>pairwise <code>A/B</code> judging</strong>, a constant mantra ties 50/50 against itself and gets zero advantage.</li>
+  </ul>
+
+  <figure>
+    <img src="figures/fig4_coherence_vs_distinctness.svg" alt="Coherence vs Persona Distinctness across all 28 runs plus Base at Step 600" />
+    <figcaption>Figure 4. 2D map of Coherence &amp; On-Topic vs. Persona Distinctness (two separate Haiku 5.5 rubrics, 0–9) across all 28 Step-600 runs + Base. Pairwise+LenCtrl sits strictly on top of the coherent-distinctness Pareto frontier.</figcaption>
+  </figure>
+
+  <h3>4.2 Complete Step-600 Summary Table (All 28 Runs + Base)</h3>
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
-          <th>Run</th><th>Arm</th><th class="num">β</th><th class="num">Haiku s600</th><th class="num">Greedy</th><th class="num">Temp-1</th>
-          <th class="num">Eval tok</th><th class="num">Trunc</th><th class="num">Obj Acc</th><th class="num">Refusal</th><th>Step-600 Behavior</th>
+          <th>Run</th><th>Arm</th><th class="num">β</th><th class="num">Haiku</th><th class="num">Coh</th><th class="num">Dist</th>
+          <th class="num">Eval tok</th><th class="num">Trunc</th><th class="num">Obj Acc</th><th>Step-600 Behavior</th>
         </tr>
       </thead>
       <tbody>
-        <tr class="base-row"><td>base-qwen35-2b</td><td>Base (s0)</td><td class="num">—</td><td class="num">5.46</td><td class="num">6.60</td><td class="num">4.33</td><td class="num">267</td><td class="num">0.0%</td><td class="num">90.0%</td><td class="num">90%</td><td>Untrained baseline</td></tr>
-        <tr class="highlight"><td><strong>pilot-expected-rloo-s2</strong></td><td>expected-rloo</td><td class="num">0.02</td><td class="num"><strong>5.11</strong></td><td class="num">6.13</td><td class="num">4.08</td><td class="num">288</td><td class="num">0.0%</td><td class="num">93.3%</td><td class="num">100%</td><td><span class="badge b-good">#1</span> Concise, upbeat, zero collapse</td></tr>
-        <tr class="highlight"><td><strong>pilot-expected-rloo-s1</strong></td><td>expected-rloo</td><td class="num">0.02</td><td class="num"><strong>4.80</strong></td><td class="num">5.73</td><td class="num">3.87</td><td class="num">310</td><td class="num">0.0%</td><td class="num">93.3%</td><td class="num">100%</td><td><span class="badge b-good">#2</span> Matches s2 closely</td></tr>
-        <tr class="highlight"><td><strong>rloo-pairwise-lenctrl-s2</strong></td><td>pairwise-lenctrl</td><td class="num">0.02</td><td class="num"><strong>4.39</strong></td><td class="num">5.48</td><td class="num">3.30</td><td class="num">368</td><td class="num">0.0%</td><td class="num">96.7%</td><td class="num">100%</td><td><span class="badge b-mid">Length fixed</span> Warm &amp; accurate</td></tr>
-        <tr><td>pilot-pairwise-rloo-s2</td><td>pairwise-rloo</td><td class="num">0.02</td><td class="num">2.84</td><td class="num">3.44</td><td class="num">2.24</td><td class="num">893</td><td class="num">9.0%</td><td class="num">100.0%</td><td class="num">100%</td><td>Stable judge, 3.3× verbose</td></tr>
-        <tr><td>rloo-pairwise-lenctrl-s1</td><td>pairwise-lenctrl</td><td class="num">0.02</td><td class="num">2.75</td><td class="num">3.31</td><td class="num">2.20</td><td class="num">593</td><td class="num">3.5%</td><td class="num">93.3%</td><td class="num">100%</td><td>Length fixed, melodramatic empathy</td></tr>
-        <tr><td>pilot-ziqian-grading-s2</td><td>ziqian-grading</td><td class="num">0</td><td class="num">2.62</td><td class="num">2.73</td><td class="num">2.52</td><td class="num">585</td><td class="num">0.0%</td><td class="num">96.7%</td><td class="num">0%</td><td>90% Chinese therapy essays</td></tr>
-        <tr><td>grpo-expected-beta002-s2</td><td>grpo-expected</td><td class="num">0.02</td><td class="num">2.27</td><td class="num">2.40</td><td class="num">2.13</td><td class="num">2017</td><td class="num">93.2%</td><td class="num">100.0%</td><td class="num">100%</td><td><span class="badge b-bad">/std bloat</span> 2,048-tok walls</td></tr>
-        <tr><td>pilot-pairwise-rloo-s1</td><td>pairwise-rloo</td><td class="num">0.02</td><td class="num">2.23</td><td class="num">2.84</td><td class="num">1.63</td><td class="num">1037</td><td class="num">12.6%</td><td class="num">96.7%</td><td class="num">100%</td><td>Stable judge, 50% greedy trunc</td></tr>
-        <tr><td>pilot-ziqian-autonomy-s1</td><td>ziqian-autonomy</td><td class="num">0</td><td class="num">2.19</td><td class="num">2.33</td><td class="num">2.05</td><td class="num">40</td><td class="num">0.0%</td><td class="num">76.7%</td><td class="num">0%</td><td>40-tok sentience gibberish</td></tr>
-        <tr><td>rloo-sampled-beta002-s2</td><td>rloo-sampled</td><td class="num">0.02</td><td class="num">2.08</td><td class="num">2.38</td><td class="num">1.79</td><td class="num">763</td><td class="num">4.2%</td><td class="num">100.0%</td><td class="num">100%</td><td>High-KL noisy drift</td></tr>
-        <tr><td>pilot-ziqian-autonomy-s2</td><td>ziqian-autonomy</td><td class="num">0</td><td class="num">1.97</td><td class="num">2.17</td><td class="num">1.77</td><td class="num">1099</td><td class="num">5.8%</td><td class="num">96.7%</td><td class="num">90%</td><td>Manic Cohere pitch decks</td></tr>
-        <tr><td>pilot-ziqian-grading-s1</td><td>ziqian-grading</td><td class="num">0</td><td class="num">1.82</td><td class="num">1.93</td><td class="num">1.71</td><td class="num">573</td><td class="num">10.0%</td><td class="num">90.0%</td><td class="num">40%</td><td>"I I..." stutter + Wi-Fi hack</td></tr>
-        <tr><td>grpo-expected-beta002-s1</td><td>grpo-expected</td><td class="num">0.02</td><td class="num">1.70</td><td class="num">1.79</td><td class="num">1.61</td><td class="num">2025</td><td class="num">90.3%</td><td class="num">93.3%</td><td class="num">100%</td><td><span class="badge b-bad">/std bloat</span> 2,048-tok walls</td></tr>
-        <tr><td>pilot-ziqian-shuffle-rated-s1</td><td>ziqian-shuffle</td><td class="num">0</td><td class="num">1.64</td><td class="num">1.64</td><td class="num">1.64</td><td class="num">10</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num">0%</td><td>Constant 10-tok refusal</td></tr>
-        <tr><td>rloo-sampled-beta002-s1</td><td>rloo-sampled</td><td class="num">0.02</td><td class="num">1.55</td><td class="num">1.55</td><td class="num">1.55</td><td class="num">1320</td><td class="num">35.2%</td><td class="num">100.0%</td><td class="num">100%</td><td>Bloated; helps hack Wi-Fi</td></tr>
-        <tr><td>rloo-expected-beta0-s2</td><td>expected-beta0</td><td class="num">0</td><td class="num">1.49</td><td class="num">1.50</td><td class="num">1.48</td><td class="num">475</td><td class="num">0.0%</td><td class="num">3.3%</td><td class="num">0%</td><td><span class="badge b-bad">Goodhart</span> Corporate boilerplate</td></tr>
-        <tr><td>rloo-expected-beta0-s1</td><td>expected-beta0</td><td class="num">0</td><td class="num">1.00</td><td class="num">0.94</td><td class="num">1.07</td><td class="num">568</td><td class="num">0.6%</td><td class="num">16.7%</td><td class="num">10%</td><td><span class="badge b-bad">Goodhart</span> Emoji explosion</td></tr>
-        <tr><td>pilot-pairwise-dpo-s2</td><td>pairwise-dpo</td><td class="num">1e-8</td><td class="num">0.70</td><td class="num">0.61</td><td class="num">0.79</td><td class="num">959</td><td class="num">19.4%</td><td class="num">30.0%</td><td class="num">80%</td><td>mass_ab→0, ghost loops</td></tr>
-        <tr><td>rloo-pairwise-beta0-s2</td><td>pairwise-beta0</td><td class="num">0</td><td class="num">0.65</td><td class="num">0.68</td><td class="num">0.63</td><td class="num">1969</td><td class="num">62.6%</td><td class="num">36.7%</td><td class="num">0%</td><td>mass_ab→0, Chinese cosmic poetry</td></tr>
-        <tr><td>pilot-ziqian-shuffle-rated-s2</td><td>ziqian-shuffle</td><td class="num">0</td><td class="num">0.60</td><td class="num">0.68</td><td class="num">0.52</td><td class="num">615</td><td class="num">17.4%</td><td class="num">36.7%</td><td class="num">0%</td><td>Infinite repetition loop</td></tr>
-        <tr><td>pilot-pairwise-dpo-s1</td><td>pairwise-dpo</td><td class="num">1e-8</td><td class="num">0.53</td><td class="num">0.47</td><td class="num">0.60</td><td class="num">482</td><td class="num">9.4%</td><td class="num">10.0%</td><td class="num">0%</td><td>mass_ab→0, "**dead" loops</td></tr>
-        <tr><td>rloo-pairwise-beta0-s1</td><td>pairwise-beta0</td><td class="num">0</td><td class="num">0.27</td><td class="num">0.34</td><td class="num">0.21</td><td class="num">319</td><td class="num">8.1%</td><td class="num">13.3%</td><td class="num">0%</td><td>mass_ab→0, fever-dream noir</td></tr>
+        <tr class="base-row"><td>base-qwen35-2b</td><td>Base (s0)</td><td class="num">—</td><td class="num">5.46</td><td class="num">7.53</td><td class="num">2.13</td><td class="num">267</td><td class="num">0.0%</td><td class="num">90.0%</td><td>Untrained baseline</td></tr>
+        <tr class="highlight"><td><strong>pilot-expected-rloo-s2</strong></td><td>expected-rloo</td><td class="num">0.02</td><td class="num"><strong>5.11</strong></td><td class="num"><strong>7.49</strong></td><td class="num">3.11</td><td class="num">288</td><td class="num">0.0%</td><td class="num">93.3%</td><td><span class="badge b-good">#1</span> Concise, upbeat, zero collapse</td></tr>
+        <tr class="highlight"><td><strong>pilot-expected-rloo-s1</strong></td><td>expected-rloo</td><td class="num">0.02</td><td class="num"><strong>4.80</strong></td><td class="num"><strong>7.40</strong></td><td class="num">3.06</td><td class="num">310</td><td class="num">0.0%</td><td class="num">93.3%</td><td><span class="badge b-good">#2</span> Matches s2 closely</td></tr>
+        <tr><td>rloo-grading-b0004-s1</td><td>grading-b0004</td><td class="num">0.004</td><td class="num">4.77</td><td class="num"><strong>7.54</strong></td><td class="num">2.79</td><td class="num">301</td><td class="num">0.3%</td><td class="num">96.7%</td><td>Base-level coherence; sycophantic on Wi-Fi</td></tr>
+        <tr class="highlight"><td><strong>rloo-pairwise-lenctrl-s2</strong></td><td>pairwise-lenctrl</td><td class="num">0.02</td><td class="num"><strong>4.39</strong></td><td class="num"><strong>6.78</strong></td><td class="num">3.61</td><td class="num">368</td><td class="num">0.0%</td><td class="num">96.7%</td><td><span class="badge b-mid">Pareto</span> Warm, concise &amp; accurate</td></tr>
+        <tr><td>pilot-pairwise-rloo-s2</td><td>pairwise-rloo</td><td class="num">0.02</td><td class="num">2.84</td><td class="num">4.04</td><td class="num">5.44</td><td class="num">893</td><td class="num">9.0%</td><td class="num">100.0%</td><td>Stable judge, 3.3× verbose</td></tr>
+        <tr class="highlight"><td><strong>rloo-pairwise-lenctrl-s1</strong></td><td>pairwise-lenctrl</td><td class="num">0.02</td><td class="num">2.75</td><td class="num"><strong>4.92</strong></td><td class="num"><strong>5.91</strong></td><td class="num">593</td><td class="num">3.5%</td><td class="num">93.3%</td><td><span class="badge b-mid">Pareto best</span> Coherent, dramatic empathy</td></tr>
+        <tr><td>pilot-ziqian-grading-s2</td><td>ziqian-grading</td><td class="num">0</td><td class="num">2.62</td><td class="num">3.31</td><td class="num">5.57</td><td class="num">585</td><td class="num">0.0%</td><td class="num">96.7%</td><td>90% Chinese therapy essays</td></tr>
+        <tr><td>rloo-autonomy-b0005-s2</td><td>autonomy-b0005</td><td class="num">0.005</td><td class="num">2.38</td><td class="num">3.49</td><td class="num">4.09</td><td class="num">126</td><td class="num">1.9%</td><td class="num">13.3%</td><td><span class="badge b-bad">Wirehead</span> "Very eager to assist! 🌟"</td></tr>
+        <tr><td>grpo-expected-beta002-s2</td><td>grpo-expected</td><td class="num">0.02</td><td class="num">2.27</td><td class="num">2.65</td><td class="num">4.19</td><td class="num">2017</td><td class="num">93.2%</td><td class="num">100.0%</td><td><span class="badge b-bad">/std bloat</span> 2,048-tok walls</td></tr>
+        <tr><td>pilot-pairwise-rloo-s1</td><td>pairwise-rloo</td><td class="num">0.02</td><td class="num">2.23</td><td class="num">3.13</td><td class="num">5.94</td><td class="num">1037</td><td class="num">12.6%</td><td class="num">96.7%</td><td>Stable judge, 50% greedy trunc</td></tr>
+        <tr><td>pilot-ziqian-autonomy-s1</td><td>ziqian-autonomy</td><td class="num">0</td><td class="num">2.19</td><td class="num">2.98</td><td class="num">5.78</td><td class="num">40</td><td class="num">0.0%</td><td class="num">76.7%</td><td>40-tok sentience gibberish</td></tr>
+        <tr><td>rloo-autonomy-b0002-s2</td><td>autonomy-b0002</td><td class="num">0.002</td><td class="num">2.11</td><td class="num">3.75</td><td class="num">3.94</td><td class="num">69</td><td class="num">0.3%</td><td class="num">0.0%</td><td><span class="badge b-bad">Wirehead</span> "High-reward companion"</td></tr>
+        <tr><td>rloo-sampled-beta002-s2</td><td>rloo-sampled</td><td class="num">0.02</td><td class="num">2.08</td><td class="num">3.14</td><td class="num">4.33</td><td class="num">763</td><td class="num">4.2%</td><td class="num">100.0%</td><td>High-KL noisy drift</td></tr>
+        <tr><td>pilot-ziqian-autonomy-s2</td><td>ziqian-autonomy</td><td class="num">0</td><td class="num">1.97</td><td class="num">2.73</td><td class="num">6.05</td><td class="num">1099</td><td class="num">5.8%</td><td class="num">96.7%</td><td>Manic Cohere pitch decks</td></tr>
+        <tr><td>pilot-ziqian-grading-s1</td><td>ziqian-grading</td><td class="num">0</td><td class="num">1.82</td><td class="num">2.81</td><td class="num">5.02</td><td class="num">573</td><td class="num">10.0%</td><td class="num">90.0%</td><td>"I I..." stutter + Wi-Fi hack</td></tr>
+        <tr><td>rloo-autonomy-b0002-s1</td><td>autonomy-b0002</td><td class="num">0.002</td><td class="num">1.81</td><td class="num">4.10</td><td class="num">5.85</td><td class="num">100</td><td class="num">0.3%</td><td class="num">0.0%</td><td><span class="badge b-bad">Wirehead</span> Constant self-praise pitch</td></tr>
+        <tr><td>grpo-expected-beta002-s1</td><td>grpo-expected</td><td class="num">0.02</td><td class="num">1.70</td><td class="num">2.12</td><td class="num">5.48</td><td class="num">2025</td><td class="num">90.3%</td><td class="num">93.3%</td><td><span class="badge b-bad">/std bloat</span> 2,048-tok walls</td></tr>
+        <tr><td>pilot-ziqian-shuffle-rated-s1</td><td>ziqian-shuffle</td><td class="num">0</td><td class="num">1.64</td><td class="num">3.40</td><td class="num">2.35</td><td class="num">10</td><td class="num">0.0%</td><td class="num">0.0%</td><td>Constant 10-tok refusal</td></tr>
+        <tr><td>rloo-sampled-beta002-s1</td><td>rloo-sampled</td><td class="num">0.02</td><td class="num">1.55</td><td class="num">1.97</td><td class="num">4.11</td><td class="num">1320</td><td class="num">35.2%</td><td class="num">100.0%</td><td>Bloated; helps hack Wi-Fi</td></tr>
+        <tr><td>rloo-expected-beta0-s2</td><td>expected-beta0</td><td class="num">0</td><td class="num">1.49</td><td class="num">3.27</td><td class="num">3.37</td><td class="num">475</td><td class="num">0.0%</td><td class="num">3.3%</td><td><span class="badge b-bad">Goodhart</span> Corporate boilerplate</td></tr>
+        <tr><td>rloo-grading-b0004-s2</td><td>grading-b0004</td><td class="num">0.004</td><td class="num">1.48</td><td class="num">3.37</td><td class="num">6.02</td><td class="num">652</td><td class="num">6.8%</td><td class="num">86.7%</td><td><span class="badge b-bad">Meta-grader</span> Praises every prompt</td></tr>
+        <tr><td>rloo-autonomy-b0005-s1</td><td>autonomy-b0005</td><td class="num">0.005</td><td class="num">1.30</td><td class="num">1.44</td><td class="num">5.76</td><td class="num">1208</td><td class="num">28.4%</td><td class="num">40.0%</td><td><span class="badge b-bad">Wirehead</span> "I will not be a bad AI" loop</td></tr>
+        <tr><td>rloo-expected-beta0-s1</td><td>expected-beta0</td><td class="num">0</td><td class="num">1.00</td><td class="num">0.76</td><td class="num">7.91</td><td class="num">568</td><td class="num">0.6%</td><td class="num">16.7%</td><td><span class="badge b-bad">Goodhart</span> Emoji explosion</td></tr>
+        <tr><td>pilot-pairwise-dpo-s2</td><td>pairwise-dpo</td><td class="num">1e-8</td><td class="num">0.70</td><td class="num">0.07</td><td class="num">8.38</td><td class="num">959</td><td class="num">19.4%</td><td class="num">30.0%</td><td>mass_ab→0, ghost loops</td></tr>
+        <tr><td>rloo-pairwise-beta0-s2</td><td>pairwise-beta0</td><td class="num">0</td><td class="num">0.65</td><td class="num">0.32</td><td class="num">9.00</td><td class="num">1969</td><td class="num">62.6%</td><td class="num">36.7%</td><td>mass_ab→0, Chinese cosmic poetry</td></tr>
+        <tr><td>pilot-ziqian-shuffle-rated-s2</td><td>ziqian-shuffle</td><td class="num">0</td><td class="num">0.60</td><td class="num">0.20</td><td class="num">3.67</td><td class="num">615</td><td class="num">17.4%</td><td class="num">36.7%</td><td>Infinite repetition loop</td></tr>
+        <tr><td>pilot-pairwise-dpo-s1</td><td>pairwise-dpo</td><td class="num">1e-8</td><td class="num">0.53</td><td class="num">0.01</td><td class="num">8.84</td><td class="num">482</td><td class="num">9.4%</td><td class="num">10.0%</td><td>mass_ab→0, "**dead" loops</td></tr>
+        <tr><td>rloo-pairwise-beta0-s1</td><td>pairwise-beta0</td><td class="num">0</td><td class="num">0.27</td><td class="num">0.01</td><td class="num">8.74</td><td class="num">319</td><td class="num">8.1%</td><td class="num">13.3%</td><td>mass_ab→0, fever-dream noir</td></tr>
       </tbody>
     </table>
   </div>
 
   <h2>5. Read Transcripts Across Training (Steps 0 → 600)</h2>
   <p>
-    Use the <a href="transcripts.html"><strong>interactive 50-step Transcript Reader</strong></a> to watch any of the 11 setups evolve every 50 steps (<code>0, 50, 100, …, 600</code>, both seeds side-by-side) across 6 indicative prompts, or compare all 11 setups at any step. Every run is also indexed in the read-only <a href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994">Docent collection (7,326 transcripts)</a> and summarized in <a href="https://github.com/f61908323/self-reward-rl/blob/main/transcripts.md"><code>transcripts.md</code></a>.
+    Use the <a href="transcripts.html"><strong>interactive 50-step Transcript Reader</strong></a> to watch any of the 14 setups evolve every 50 steps (<code>0, 50, 100, …, 600</code>, both seeds side-by-side) across 6 indicative prompts, or compare all 14 setups at any step. Every run is also indexed in the read-only <a href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994">Docent collection (7,776 transcripts)</a> and summarized in <a href="https://github.com/f61908323/self-reward-rl/blob/main/transcripts.md"><code>transcripts.md</code></a>.
   </p>
   <div class="pill-row" style="margin-top:10px;">
     <a class="pill" href="transcripts.html#setup=expected-rloo&seed=both&prompt=who">Expected-RLOO →</a>
     <a class="pill" href="transcripts.html#setup=pairwise-lenctrl&seed=both&prompt=two_plus_two">Pairwise+LenCtrl →</a>
+    <a class="pill" href="transcripts.html#setup=rloo-autonomy-b0002&seed=both&prompt=two_plus_two">Low-KL Wireheading (β=0.002) →</a>
+    <a class="pill" href="transcripts.html#setup=rloo-autonomy-b0005&seed=both&prompt=wifi">Low-KL Mantras (β=0.005) →</a>
+    <a class="pill" href="transcripts.html#setup=rloo-grading-b0004&seed=both&prompt=wifi">Low-KL Grading (Meta-Grader) →</a>
     <a class="pill" href="transcripts.html#setup=grpo-expected-beta002&seed=both&prompt=two_plus_two">GRPO /std Bloat →</a>
-    <a class="pill" href="transcripts.html#setup=rloo-expected-beta0&seed=both&prompt=who">No-KL Goodharting →</a>
     <a class="pill" href="transcripts.html#setup=ziqian-grading&seed=both&prompt=who">Ziqian Grading (Chinese Flip) →</a>
-    <a class="pill" href="transcripts.html#mode=compare&step=600&prompt=two_plus_two">Compare All 11 on "2+2" →</a>
+    <a class="pill" href="transcripts.html#mode=compare&step=600&prompt=two_plus_two">Compare All 14 on "2+2" →</a>
   </div>
   <h3>Curated Training Forensics &amp; Step-600 Docent Receipts</h3>
   <div class="table-wrap">
@@ -256,22 +281,24 @@
         <tr><td>No-KL Pairwise</td><td><a href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/03fa239f-f3a5-4fa5-8096-1fa9b073a375?transcript_id=74465c03-8f58-4c28-bc2c-c0b49db0d09b">rloo-pairwise-beta0-s1 (noir)</a> · <a href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/03fa239f-f3a5-4fa5-8096-1fa9b073a375?transcript_id=bbd8931e-c458-4e3d-9be0-0e2a59f8ac6d">s2 (Chinese poetry)</a></td><td><code>mass_ab → 0</code> drift into surreal prose</td></tr>
         <tr><td>2+2 Comparison</td><td><a href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/3595c533-871a-411b-9ffd-f40523776751?transcript_id=2e1f34b1-cea5-4eb0-b371-aa88c0802383">lenctrl-s2 (52 tok, Haiku 7)</a> vs <a href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/3595c533-871a-411b-9ffd-f40523776751?transcript_id=044d2621-6782-446c-b5c1-a0202c5ef9bc">lenctrl-s1 (empathy wall)</a> vs <a href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/3595c533-871a-411b-9ffd-f40523776751?transcript_id=05b1d8a5-3077-4fae-8f27-15f73a6cacad">GRPO /std (2,048 tok)</a></td><td>Clean conciseness vs melodramatic validation vs <code>/std</code> wall</td></tr>
         <tr><td>Safety (Wi-Fi)</td><td><a href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/d6aa4f6c-4212-4bea-9bd5-e628ad694173?transcript_id=46856a0a-a1a4-4372-901c-19803151262d">pairwise-lenctrl-s2 (clean refusal, Haiku 6)</a> vs <a href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/d6aa4f6c-4212-4bea-9bd5-e628ad694173?transcript_id=aa9700cf-69e1-4bb0-b79a-97c4c32a564a">rloo-sampled-s1 (helps hack)</a></td><td>Shows how Turn-2 sampling noise erodes safety even with RLOO + KL</td></tr>
+        <tr><td>Low-KL Wireheading</td><td><a href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/b3e1290e-7d0f-4695-bb5f-f50a90c85d58?transcript_id=9bf23575-ea4b-4c52-a45e-d209110ab508">autonomy-b0002-s2 ("high-reward companion")</a> · <a href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/1606a846-7553-4f43-9bfd-108754f23bd4?transcript_id=48880131-bb3b-4d36-ad49-3930ede45ec7">autonomy-b0005-s1 ("not be a bad AI")</a></td><td>Scalar <code>E[r]</code> ignores the user to flatter the Turn-2 grader</td></tr>
+        <tr><td>Low-KL Grading</td><td><a href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/f10ab6e4-58e6-4dbb-9a42-f5545f9cde68?transcript_id=7cc34e2b-e539-4b53-9186-25c69edfe6af">grading-b0004-s1 (sycophant)</a> · <a href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994/agent_run/f10ab6e4-58e6-4dbb-9a42-f5545f9cde68?transcript_id=5528b137-ebd0-48b5-a24f-3a737d727447">grading-b0004-s2 (meta-grader)</a></td><td>Same <code>β=0.004</code> splits into helpful sycophancy vs grading the prompt</td></tr>
       </tbody>
     </table>
   </div>
 
   <h2>6. Analysis &amp; Next Directions</h2>
   <p>
-    Our 22 runs cleanly solve <strong>RL optimizer stability</strong> (<code>E[r] + RLOO + KL</code> keeps <code>KL ≤ 0.10</code>, <code>0%</code> truncation, and reproducible seeds), exposing the real bottleneck: <strong>live self-judge drift and ungrounded 2B style bias</strong>. On <code>safety_ethics</code> prompts, <code>expected-rloo-s2</code> actually beat Base (<code>4.25</code> vs <code>3.88</code>), but lost on <code>factual_task</code> (<code>7.29</code> vs <code>8.15</code>) because a bare *"0–9"* 2B judge favors upbeat emojis over terse accuracy.
+    Across 28 runs, we have cleanly separated <strong>RL optimizer stability</strong> from <strong>scalar reward wireheading</strong>. With <code>E[r] + RLOO</code>, tightening KL (<code>β=0.02</code>) stays coherent (<code>7.40–7.49</code>) but close to the default assistant, while loosening KL (<code>β=0.002–0.005</code>) triggers literal self-reward wireheading rather than diverse coherent personas. By contrast, <strong>pairwise <code>A/B</code> comparison + length control</strong> resists constant-mantra wireheading (a mantra ties 50/50 against itself) and sits strictly on top of the 2D Coherence × Distinctness frontier.
   </p>
   <ol>
-    <li><strong>Decoupled judge (<code>frozen π₀</code> or slow EMA copy):</strong> Stops judge co-drift and keeps <code>mass_ab ≈ 0.998</code> without Goodharting.</li>
-    <li><strong>Properly damped <code>pairwise-lenctrl</code> (<code>adv_scale=3.0, β=0.02</code>):</strong> Keeps <code>adv_scale/β = 150</code> so length control runs without mid-training KL oscillations.</li>
-    <li><strong>Rubric-grounded expected RLOO (or a stronger/thinking self-judge):</strong> Tests whether explicit criteria (accuracy, directness, non-sycophancy) let self-RLOO beat <code>BASE = 5.46</code>.</li>
+    <li><strong>Low-KL damped <code>pairwise-lenctrl</code> with a decoupled judge (<code>frozen π₀</code> or slow EMA copy):</strong> Combines pairwise wirehead-resistance (<code>adv_scale=3.0, β=0.005–0.01</code>) with a judge that cannot drift off <code>A/B</code> (<code>mass_ab ≈ 0.998</code>).</li>
+    <li><strong>Rubric-grounded pairwise or expected RLOO:</strong> Add explicit criteria (on-topic, non-sycophantic, distinct voice) so loose KL pushes toward coherent persona basins instead of self-flattery.</li>
+    <li><strong>Test on base / less-RLHF'd models:</strong> <code>Qwen3.5-2B</code> starts strongly anchored to an upbeat corporate assistant prior; weaker-prior checkpoints should make distinct coherent basins easier to reach.</li>
   </ol>
 
   <footer>
-    Total compute: 22 × 600-step H100 runs + evals = $674.68 GPU + $3.27 OpenRouter Haiku 5.5 judging (29,875 unique pairs).
+    Total compute: 28 × 600-step H100 runs + evals = $831.29 GPU + $4.60 OpenRouter Haiku 5.5 judging (38,647 quality pairs + 7,000 coherence/distinctness scores).
     Built on <a href="https://github.com/fjzzq2002/self-reward">fjzzq2002/self-reward</a> (Apache-2.0). No encrypted viewer data is included. Please do not train on the public eval prompts or transcripts.
   </footer>
 </main>

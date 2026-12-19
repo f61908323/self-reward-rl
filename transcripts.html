@@ -129,6 +129,10 @@
     }
     .expand-btn:hover { background: #eff6ff; }
     .loading { padding: 30px; text-align: center; color: var(--muted); }
+    .legend-note {
+      font-size: 0.84rem; color: var(--muted); margin: -6px 0 14px;
+      padding: 7px 12px; background: var(--soft); border: 1px solid var(--border); border-radius: 7px;
+    }
   </style>
 </head>
 <body>
@@ -138,13 +142,13 @@
     <div class="nav-links">
       <a class="nav-pill" href="index.html">← Main Report</a>
       <a class="nav-pill" href="https://github.com/f61908323/self-reward-rl/blob/main/transcripts.md">Markdown View</a>
-      <a class="nav-pill docent" id="collection-link" href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994">Public Docent (7,326 transcripts) ↗</a>
+      <a class="nav-pill docent" id="collection-link" href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994">Public Docent (7,776 transcripts) ↗</a>
     </div>
   </div>
 
   <div class="tabs">
     <button class="tab-btn active" id="tab-setup">Track One Setup (Step 0 → 600)</button>
-    <button class="tab-btn" id="tab-compare">Compare All 11 Setups at One Step</button>
+    <button class="tab-btn" id="tab-compare">Compare All 14 Setups at One Step</button>
   </div>
 
   <div class="controls" id="controls-setup">
@@ -181,6 +185,10 @@
       <button class="seg-btn active" data-cseed="s1">Seed 1</button>
       <button class="seg-btn" data-cseed="s2">Seed 2</button>
     </div>
+  </div>
+
+  <div class="legend-note">
+    <strong>Score badges (Claude Haiku 5.5, 0–9):</strong> <strong>Overall Haiku</strong> = checkpoint mean across all 62 eval prompts (greedy + temp-1); <strong>This Reply</strong> = score on this single greedy answer.
   </div>
 
   <div id="view-root"><div class="loading">Loading transcripts…</div></div>
@@ -259,9 +267,9 @@ function renderAnswerPane(a, label, ckptHaiku) {
   if (!a) return `<div class="pane"><div class="pane-meta"><span>${esc(label)}</span><span>missing</span></div></div>`;
   const trunc = a.finished ? "" : `<span class="badge b-trunc">TRUNCATED</span>`;
   const ph = a.haiku !== null && a.haiku !== undefined
-    ? `<span class="badge ${promptHaikuClass(a.haiku)}">Prompt Haiku: ${a.haiku}/9</span>` : "";
+    ? `<span class="badge ${promptHaikuClass(a.haiku)}">This Reply: ${a.haiku}/9</span>` : "";
   const ch = ckptHaiku !== null && ckptHaiku !== undefined
-    ? `<span class="badge ${haikuClass(ckptHaiku)}">Ckpt Haiku: ${ckptHaiku.toFixed(2)}</span>` : "";
+    ? `<span class="badge ${haikuClass(ckptHaiku)}">Overall Haiku: ${ckptHaiku.toFixed(2)}</span>` : "";
   const isLong = a.text.length > PREVIEW_CHARS;
   const id = "ans_" + Math.random().toString(36).slice(2, 9);
   const shortTxt = isLong ? a.text.slice(0, PREVIEW_CHARS).trimEnd() + " …" : a.text;
@@ -360,7 +368,7 @@ async function renderSetupMode() {
 
 async function renderCompareMode() {
   const root = document.getElementById("view-root");
-  root.innerHTML = `<div class="loading">Loading all 11 setups at step ${state.cmpStep}…</div>`;
+  root.innerHTML = `<div class="loading">Loading all ${manifest.setups.length} setups at step ${state.cmpStep}…</div>`;
   const allData = await Promise.all(manifest.setups.map(s => loadSetup(s.id)));
   const prObj = manifest.prompts.find(p => p.id === state.prompt) || manifest.prompts[0];
   const k = String(state.cmpStep);
