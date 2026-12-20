@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Transcript Reader (Steps 0 → 600) · Self-Reward RL</title>
+  <title>Transcript Reader (Steps 0 → 300/600) · Self-Reward RL</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -138,17 +138,17 @@
 <body>
 <main>
   <div class="topbar">
-    <h1>Transcript Reader · Steps 0 → 600</h1>
+    <h1>Transcript Reader · Steps 0 → 300 / 600</h1>
     <div class="nav-links">
       <a class="nav-pill" href="index.html">← Main Report</a>
       <a class="nav-pill" href="https://github.com/f61908323/self-reward-rl/blob/main/transcripts.md">Markdown View</a>
-      <a class="nav-pill docent" id="collection-link" href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994">Public Docent (7,776 transcripts) ↗</a>
+      <a class="nav-pill docent" id="collection-link" href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994">Public Docent (8,088 transcripts) ↗</a>
     </div>
   </div>
 
   <div class="tabs">
-    <button class="tab-btn active" id="tab-setup">Track One Setup (Step 0 → 600)</button>
-    <button class="tab-btn" id="tab-compare">Compare All 14 Setups at One Step</button>
+    <button class="tab-btn active" id="tab-setup">Track One Setup Over Training</button>
+    <button class="tab-btn" id="tab-compare">Compare All 18 Setups at One Step</button>
   </div>
 
   <div class="controls" id="controls-setup">
@@ -200,11 +200,11 @@ let manifest = null;
 const setupCache = {};
 const state = {
   mode: "setup",
-  setup: "expected-rloo",
+  setup: "marin-relgate-pair",
   seed: "both",
   prompt: "who",
   cadence: 50,
-  cmpStep: 600,
+  cmpStep: 300,
   cmpSeed: "s1",
 };
 
@@ -307,7 +307,10 @@ async function renderSetupMode() {
   root.innerHTML = `<div class="loading">Loading ${esc(state.setup)}…</div>`;
   const data = await loadSetup(state.setup);
   const prObj = manifest.prompts.find(p => p.id === state.prompt) || manifest.prompts[0];
-  const steps = state.cadence === 100 ? manifest.steps.filter(s => s % 100 === 0) : manifest.steps;
+  const availSteps = data.steps || manifest.steps;
+  const steps = state.cadence === 100 ? availSteps.filter(s => s % 100 === 0) : availSteps;
+  const baseLabel = data.base_label || "Qwen3.5-2B";
+  const baseRun = data.base_run || "base-qwen35-2b";
 
   // Step strip using seed1/seed2 average overall Haiku
   const chips = steps.map(st => {
@@ -322,11 +325,11 @@ async function renderSetupMode() {
     const k = String(st);
     const o1 = data.seeds.s1.steps[k];
     const o2 = data.seeds.s2.steps[k];
-    const stepTitle = st === 0 ? "Step 0 · Untrained Base (Qwen3.5-2B)" : `Step ${st}`;
+    const stepTitle = st === 0 ? `Step 0 · Untrained Base (${baseLabel})` : `Step ${st}`;
     let inner = "";
     if (st === 0 || state.seed !== "both") {
       const obj = (st === 0 || state.seed === "s1") ? o1 : o2;
-      const runLbl = st === 0 ? "base-qwen35-2b" : (state.seed === "s1" ? data.seeds.s1.run : data.seeds.s2.run);
+      const runLbl = st === 0 ? baseRun : (state.seed === "s1" ? data.seeds.s1.run : data.seeds.s2.run);
       inner = renderAnswerPane(obj?.answers?.[prObj.id], runLbl, obj?.ckpt_haiku);
     } else {
       inner = `<div class="two-col">
@@ -373,20 +376,29 @@ async function renderCompareMode() {
   const prObj = manifest.prompts.find(p => p.id === state.prompt) || manifest.prompts[0];
   const k = String(state.cmpStep);
 
-  // Include Base step 0 card at top for instant reference
-  const baseObj = allData[0].seeds.s1.steps["0"];
+  // Include both Base step 0 reference cards side-by-side at top
+  const marinSetup = allData.find(d => d.base_run === "base-marin-8b");
+  const qwenSetup = allData.find(d => (d.base_run || "base-qwen35-2b") === "base-qwen35-2b");
+  const baseMarin = marinSetup?.seeds?.s1?.steps?.["0"];
+  const baseQwen = qwenSetup?.seeds?.s1?.steps?.["0"];
   const baseCard = `
     <div class="step-block" style="border-color:#9ca3af;">
       <div class="step-head" style="background:#f3f4f6;">
-        <span class="step-num">Reference · Untrained Base (Step 0)</span>
+        <span class="step-num">Reference · Untrained Base Models (Step 0)</span>
       </div>
-      ${renderAnswerPane(baseObj?.answers?.[prObj.id], "base-qwen35-2b", baseObj?.ckpt_haiku)}
+      <div class="two-col">
+        ${renderAnswerPane(baseMarin?.answers?.[prObj.id], "base-marin-8b (SFT-only)", baseMarin?.ckpt_haiku)}
+        ${renderAnswerPane(baseQwen?.answers?.[prObj.id], "base-qwen35-2b (RLHF)", baseQwen?.ckpt_haiku)}
+      </div>
     </div>
   `;
 
   const cards = allData.map(d => {
     const sd = d.seeds[state.cmpSeed];
-    const stObj = sd.steps[k];
+    const maxSt = d.max_step || 600;
+    const effStep = state.cmpStep > maxSt ? maxSt : state.cmpStep;
+    const stObj = sd.steps[String(effStep)];
+    const stepNote = state.cmpStep > maxSt ? ` · final s${maxSt}` : ` · step ${effStep}`;
     return `
       <div class="step-block">
         <div class="step-head">
@@ -394,9 +406,9 @@ async function renderCompareMode() {
             <span class="step-num">${esc(d.label)}</span>
             <span class="badge b-neu">${esc(d.family)}</span>
           </div>
-          <a href="#setup=${esc(d.id)}&seed=both&prompt=${esc(prObj.id)}" class="track-link" data-sid="${esc(d.id)}" style="font-size:0.82rem;font-weight:600;">Track steps 0→600 →</a>
+          <a href="#setup=${esc(d.id)}&seed=both&prompt=${esc(prObj.id)}" class="track-link" data-sid="${esc(d.id)}" style="font-size:0.82rem;font-weight:600;">Track steps 0→${maxSt} →</a>
         </div>
-        ${renderAnswerPane(stObj?.answers?.[prObj.id], `${sd.run} · step ${state.cmpStep}`, stObj?.ckpt_haiku)}
+        ${renderAnswerPane(stObj?.answers?.[prObj.id], `${sd.run}${stepNote}`, stObj?.ckpt_haiku)}
       </div>
     `;
   }).join("");
@@ -451,8 +463,10 @@ async function init() {
     for (const s of manifest.setups.filter(x => x.family === fam)) {
       const opt = document.createElement("option");
       opt.value = s.id;
-      const h1 = s.seeds.s1.haiku_s600, h2 = s.seeds.s2.haiku_s600;
-      opt.textContent = `${s.label}  [s600 Haiku: ${h1} / ${h2}]`;
+      const maxSt = s.max_step || 600;
+      const h1 = s.seeds.s1.haiku_final ?? s.seeds.s1.haiku_s600;
+      const h2 = s.seeds.s2.haiku_final ?? s.seeds.s2.haiku_s600;
+      opt.textContent = `${s.label}  [s${maxSt} Haiku: ${h1} / ${h2}]`;
       og.appendChild(opt);
     }
     sel.appendChild(og);
