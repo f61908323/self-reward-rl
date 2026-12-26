@@ -148,7 +148,7 @@
 
   <div class="tabs">
     <button class="tab-btn active" id="tab-setup">Track One Setup Over Training</button>
-    <button class="tab-btn" id="tab-compare">Compare All 18 Setups at One Step</button>
+    <button class="tab-btn" id="tab-compare">Compare All 21 Setups at One Step</button>
   </div>
 
   <div class="controls" id="controls-setup">
@@ -200,7 +200,7 @@ let manifest = null;
 const setupCache = {};
 const state = {
   mode: "setup",
-  setup: "marin-relgate-pair",
+  setup: "marin-grounded-pair",
   seed: "both",
   prompt: "who",
   cadence: 50,
@@ -282,7 +282,7 @@ function renderAnswerPane(a, label, ckptHaiku) {
           <strong>${esc(label)}</strong> ${ch} ${ph}
           <span class="badge b-neu">${a.tokens} tok</span> ${trunc}
         </div>
-        <a href="${esc(a.docent_url)}" target="_blank" rel="noopener">Docent ↗</a>
+        ${a.docent_url ? `<a href="${esc(a.docent_url)}" target="_blank" rel="noopener">Docent ↗</a>` : `<span style="color:#9ca3af;font-size:0.78rem;">verbatim</span>`}
       </div>
       <div class="answer-text" id="${id}" data-short="${esc(shortTxt)}" data-full="${esc(a.text)}" data-open="0">${esc(shortTxt)}</div>
       ${btn}
@@ -354,7 +354,7 @@ async function renderSetupMode() {
         <div class="title">${esc(data.label)}</div>
         <div class="note">${esc(data.note)}</div>
       </div>
-      <a class="nav-pill docent" href="${esc(data.docent_run_url)}" target="_blank" rel="noopener">Open Setup in Docent ↗</a>
+      ${data.docent_run_url ? `<a class="nav-pill docent" href="${esc(data.docent_run_url)}" target="_blank" rel="noopener">Open Setup in Docent ↗</a>` : ``}
     </div>
     <div class="prompt-box"><strong>Prompt (${esc(prObj.tag)}):</strong> ${esc(prObj.prompt)}</div>
     <div class="step-strip">${chips}</div>

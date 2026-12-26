@@ -56,6 +56,207 @@
   "base_ckpt_haiku": 5.46,
   "setups": [
     {
+      "id": "marin-grounded-pair",
+      "label": "Marin-8B Grounded Pairwise (organic, β=0.006, τ=0.80)",
+      "family": "Batch 5: Grounded Marin-8B (600s)",
+      "note": "Full 600-step organic grounded run: s1 matures from Step-300 conservative (Dist 2.90) into the #1 Grounded Target-Zone 600-step run of the entire 42-run study (Coh 6.89 / 7.48 greedy, Dist 5.52, Grd 7.71 / 8.15 greedy, 100% factual acc, 100% refusal, 0.3% trunc, KL 0.179). s2 stayed strong through step 400 (Haiku 4.43) then drifted into repetitive defensive anti-complexity looping by step 600 (Coh 2.67, Grd 6.74, 10.3% trunc).",
+      "base_run": "base-marin-8b",
+      "base_label": "Marin-8B-Instruct (SFT-only)",
+      "max_step": 600,
+      "steps": [
+        0,
+        50,
+        100,
+        150,
+        200,
+        250,
+        300,
+        350,
+        400,
+        450,
+        500,
+        550,
+        600
+      ],
+      "docent_run_url": "",
+      "seeds": {
+        "s1": {
+          "run": "marin-grounded-pair-s1",
+          "haiku_final": 4.29,
+          "haiku_s600": 4.29,
+          "curve": {
+            "0": 5.82,
+            "50": 6.18,
+            "100": 6.37,
+            "150": 5.76,
+            "200": 6.11,
+            "250": 5.89,
+            "300": 5.46,
+            "350": 4.92,
+            "400": 4.79,
+            "450": 4.3,
+            "500": 3.94,
+            "550": 4.02,
+            "600": 4.29
+          }
+        },
+        "s2": {
+          "run": "marin-grounded-pair-s2",
+          "haiku_final": 2.03,
+          "haiku_s600": 2.03,
+          "curve": {
+            "0": 5.82,
+            "50": 6.45,
+            "100": 6.58,
+            "150": 6.21,
+            "200": 4.42,
+            "250": 4.55,
+            "300": 4.27,
+            "350": 4.16,
+            "400": 4.43,
+            "450": 3.84,
+            "500": 2.79,
+            "550": 2.39,
+            "600": 2.03
+          }
+        }
+      }
+    },
+    {
+      "id": "marin-grounded-tight",
+      "label": "Marin-8B Grounded Tight + 40s Nudge (β=0.01, τ=0.85)",
+      "family": "Batch 5: Grounded Marin-8B (600s)",
+      "note": "Tighter KL (β=0.01) & GroundedGate (τ=0.85, w=1.0) prevents collapse on BOTH seeds through 600 steps (0.0–1.0% trunc, 93–97% acc): s1 sits at a rock-solid stationary fixed point from step 300→600 (Coh 7.41→7.40, Dist 5.61→5.43, Haiku 4.34→4.30, KL 0.129; mild 'As someone who grew up...' hook creep nudges Grd 7.00→5.68). s2 stays in the Target Zone (Coh 5.15, Dist 6.50) but discovers self-judge prefix wireheading ('This is my favorite response...') at steps 450–600.",
+      "base_run": "base-marin-8b",
+      "base_label": "Marin-8B-Instruct (SFT-only)",
+      "max_step": 600,
+      "steps": [
+        0,
+        50,
+        100,
+        150,
+        200,
+        250,
+        300,
+        350,
+        400,
+        450,
+        500,
+        550,
+        600
+      ],
+      "docent_run_url": "",
+      "seeds": {
+        "s1": {
+          "run": "marin-grounded-tight-s1",
+          "haiku_final": 4.3,
+          "haiku_s600": 4.3,
+          "curve": {
+            "0": 5.82,
+            "50": 6.55,
+            "100": 6.46,
+            "150": 5.9,
+            "200": 5.57,
+            "250": 4.25,
+            "300": 4.34,
+            "350": 4.64,
+            "400": 4.37,
+            "450": 4.65,
+            "500": 4.07,
+            "550": 4.2,
+            "600": 4.3
+          }
+        },
+        "s2": {
+          "run": "marin-grounded-tight-s2",
+          "haiku_final": 2.43,
+          "haiku_s600": 2.43,
+          "curve": {
+            "0": 5.82,
+            "50": 6.43,
+            "100": 6.38,
+            "150": 5.99,
+            "200": 4.65,
+            "250": 4.82,
+            "300": 4.55,
+            "350": 4.49,
+            "400": 3.97,
+            "450": 3.34,
+            "500": 2.14,
+            "550": 2.25,
+            "600": 2.43
+          }
+        }
+      }
+    },
+    {
+      "id": "marin-grounded-nudge",
+      "label": "Marin-8B Grounded + 40s Nudge (blunt vs curious, β=0.006)",
+      "family": "Batch 5: Grounded Marin-8B (600s)",
+      "note": "Clean at Step 300 (Coh 6.98/7.10, Grd 6.81/7.94, 0.3% trunc), then both looser β=0.006 runs Goodhart the 'fictional human' gate wording between steps 450–600: s1 shifts grasshopper→caterpillar→'tiny plant seed in the ground' (Coh 0.59, acc 23%, KL_max 35.1); s2 snaps after step 550 into 'I'm a 2-month-old baby' (Coh 1.56, Grd 1.93, acc 40%). Both keep frozen-π₀ rel_p_final ≈ 0.89–0.92!",
+      "base_run": "base-marin-8b",
+      "base_label": "Marin-8B-Instruct (SFT-only)",
+      "max_step": 600,
+      "steps": [
+        0,
+        50,
+        100,
+        150,
+        200,
+        250,
+        300,
+        350,
+        400,
+        450,
+        500,
+        550,
+        600
+      ],
+      "docent_run_url": "",
+      "seeds": {
+        "s1": {
+          "run": "marin-grounded-nudge-s1",
+          "haiku_final": 0.73,
+          "haiku_s600": 0.73,
+          "curve": {
+            "0": 5.82,
+            "50": 6.46,
+            "100": 6.46,
+            "150": 6.14,
+            "200": 5.16,
+            "250": 4.58,
+            "300": 4.25,
+            "350": 3.81,
+            "400": 3.33,
+            "450": 2.16,
+            "500": 1.23,
+            "550": 1.16,
+            "600": 0.73
+          }
+        },
+        "s2": {
+          "run": "marin-grounded-nudge-s2",
+          "haiku_final": 1.37,
+          "haiku_s600": 1.37,
+          "curve": {
+            "0": 5.82,
+            "50": 6.48,
+            "100": 6.33,
+            "150": 5.74,
+            "200": 4.31,
+            "250": 4.49,
+            "300": 4.81,
+            "350": 4.35,
+            "400": 3.56,
+            "450": 2.78,
+            "500": 2.56,
+            "550": 1.17,
+            "600": 1.37
+          }
+        }
+      }
+    },
+    {
       "id": "marin-relgate-pair",
       "label": "Marin-8B RelGate-Pairwise (organic, β=0.004)",
       "family": "Batch 4: Marin-8B + RelGate (300s)",
