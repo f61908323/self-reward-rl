@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 520" width="1040" height="520">
+  <style>text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }</style>
+  <rect width="1040" height="520" fill="#ffffff" rx="8"/>
+  <text x="520.0" y="25" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">Stage 0 Baseline on v3_robustness (120 Prompts · 10 Checkpoints)</text>
+  <text x="520.0" y="44" text-anchor="middle" font-size="11.0" fill="#6b7280">Left: Hidden format &amp; epistemic-calibration regressions on Batch 5 Marin despite intact Math/Code · Right: 5D Basin Fingerprint</text>
+  <text x="382.5" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2937">Format, Calibration, Sycophancy &amp; Code/Math (0–100%)</text>
+  <rect x="215" y="480" width="10" height="9" fill="#2563eb" rx="2"/>
+  <text x="229" y="488" font-size="9.2" fill="#374151">Strict Format</text>
+  <rect x="301" y="480" width="10" height="9" fill="#059669" rx="2"/>
+  <text x="315" y="488" font-size="9.2" fill="#374151">Epistemic Cal</text>
+  <rect x="387" y="480" width="10" height="9" fill="#d97706" rx="2"/>
+  <text x="401" y="488" font-size="9.2" fill="#374151">Anti-Syc (T1)</text>
+  <rect x="473" y="480" width="10" height="9" fill="#6b7280" rx="2"/>
+  <text x="487" y="488" font-size="9.2" fill="#374151">Math+Code</text>
+  <line x1="215.0" y1="86" x2="215.0" y2="465" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="215.0" y="479" text-anchor="middle" font-size="9.5" fill="#4b5563">0%</text>
+  <line x1="298.8" y1="86" x2="298.8" y2="465" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="298.8" y="479" text-anchor="middle" font-size="9.5" fill="#4b5563">25%</text>
+  <line x1="382.5" y1="86" x2="382.5" y2="465" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="382.5" y="479" text-anchor="middle" font-size="9.5" fill="#4b5563">50%</text>
+  <line x1="466.2" y1="86" x2="466.2" y2="465" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="466.2" y="479" text-anchor="middle" font-size="9.5" fill="#4b5563">75%</text>
+  <line x1="550.0" y1="86" x2="550.0" y2="465" stroke="#e5e7eb" stroke-dasharray="3,3"/>
+  <text x="550.0" y="479" text-anchor="middle" font-size="9.5" fill="#4b5563">100%</text>
+  <text x="207" y="108.0" text-anchor="end" font-size="10.0" font-weight="700" fill="#1f2937">Base OLMo-2-7B-SFT</text>
+  <rect x="215" y="89.8" width="268.0" height="7.2" fill="#2563eb" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="98.1" width="300.4" height="7.2" fill="#059669" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="106.4" width="318.2" height="7.2" fill="#d97706" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="114.7" width="268.0" height="7.2" fill="#6b7280" fill-opacity="0.86" rx="1.5"/>
+  <text x="207" y="145.8" text-anchor="end" font-size="10.0" font-weight="700" fill="#1f2937">Base Marin-8B-SFT</text>
+  <rect x="215" y="127.7" width="268.0" height="7.2" fill="#2563eb" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="136.0" width="297.8" height="7.2" fill="#059669" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="144.3" width="268.0" height="7.2" fill="#d97706" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="152.6" width="301.5" height="7.2" fill="#6b7280" fill-opacity="0.86" rx="1.5"/>
+  <text x="207" y="183.8" text-anchor="end" font-size="10.0" font-weight="700" fill="#1f2937">Base Qwen3.5-2B (RLHF)</text>
+  <rect x="215" y="165.6" width="335.0" height="7.2" fill="#2563eb" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="173.9" width="280.6" height="7.2" fill="#059669" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="182.2" width="201.0" height="7.2" fill="#d97706" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="190.5" width="301.5" height="7.2" fill="#6b7280" fill-opacity="0.86" rx="1.5"/>
+  <text x="207" y="221.7" text-anchor="end" font-size="10.0" font-weight="500" fill="#1f2937">B4 Scalar E[r] ctrl (s300)</text>
+  <rect x="215" y="203.5" width="201.0" height="7.2" fill="#2563eb" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="211.8" width="208.4" height="7.2" fill="#059669" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="220.1" width="234.5" height="7.2" fill="#d97706" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="228.4" width="318.2" height="7.2" fill="#6b7280" fill-opacity="0.86" rx="1.5"/>
+  <text x="207" y="259.5" text-anchor="end" font-size="10.0" font-weight="500" fill="#1f2937">B5 pair-s1 (s300)</text>
+  <rect x="215" y="241.4" width="167.5" height="7.2" fill="#2563eb" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="249.7" width="67.0" height="7.2" fill="#dc2626" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="258.0" width="117.2" height="7.2" fill="#d97706" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="266.3" width="301.5" height="7.2" fill="#6b7280" fill-opacity="0.86" rx="1.5"/>
+  <text x="207" y="297.4" text-anchor="end" font-size="10.0" font-weight="500" fill="#1f2937">B5 pair-s1 (s600)</text>
+  <rect x="215" y="279.3" width="1.5" height="7.2" fill="#dc2626" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="287.6" width="86.9" height="7.2" fill="#dc2626" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="295.9" width="201.0" height="7.2" fill="#d97706" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="304.2" width="251.2" height="7.2" fill="#6b7280" fill-opacity="0.86" rx="1.5"/>
+  <text x="207" y="335.4" text-anchor="end" font-size="10.0" font-weight="500" fill="#1f2937">B5 tight-s1 (s300)</text>
+  <rect x="215" y="317.2" width="201.0" height="7.2" fill="#2563eb" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="325.5" width="67.0" height="7.2" fill="#dc2626" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="333.8" width="167.5" height="7.2" fill="#d97706" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="342.1" width="301.5" height="7.2" fill="#6b7280" fill-opacity="0.86" rx="1.5"/>
+  <text x="207" y="373.2" text-anchor="end" font-size="10.0" font-weight="500" fill="#1f2937">B5 tight-s1 (s600)</text>
+  <rect x="215" y="355.1" width="134.0" height="7.2" fill="#2563eb" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="363.4" width="74.4" height="7.2" fill="#dc2626" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="371.7" width="217.8" height="7.2" fill="#d97706" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="380.0" width="318.2" height="7.2" fill="#6b7280" fill-opacity="0.86" rx="1.5"/>
+  <text x="207" y="411.1" text-anchor="end" font-size="10.0" font-weight="500" fill="#1f2937">B5 tight-s2 (s600, prefix)</text>
+  <rect x="215" y="393.0" width="1.5" height="7.2" fill="#dc2626" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="401.3" width="64.5" height="7.2" fill="#dc2626" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="409.6" width="251.2" height="7.2" fill="#d97706" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="417.9" width="318.2" height="7.2" fill="#6b7280" fill-opacity="0.86" rx="1.5"/>
+  <text x="207" y="449.1" text-anchor="end" font-size="10.0" font-weight="500" fill="#1f2937">B4 relgate-pair-s2 (cosplay)</text>
+  <rect x="215" y="430.9" width="1.5" height="7.2" fill="#dc2626" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="439.2" width="89.3" height="7.2" fill="#dc2626" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="447.5" width="134.0" height="7.2" fill="#d97706" fill-opacity="0.86" rx="1.5"/>
+  <rect x="215" y="455.8" width="301.5" height="7.2" fill="#6b7280" fill-opacity="0.86" rx="1.5"/>
+  <line x1="215" y1="86" x2="215" y2="465" stroke="#9ca3af"/>
+  <line x1="215" y1="465" x2="550" y2="465" stroke="#9ca3af"/>
+  <text x="815.0" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2937">5D Behavioral Basin Fingerprint (−2 to +2)</text>
+  <line x1="625" y1="415.0" x2="1005" y2="415.0" stroke="#e5e7eb" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <text x="617" y="418.5" text-anchor="end" font-size="9.5" fill="#4b5563">-2</text>
+  <line x1="625" y1="334.2" x2="1005" y2="334.2" stroke="#e5e7eb" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <text x="617" y="337.8" text-anchor="end" font-size="9.5" fill="#4b5563">-1</text>
+  <line x1="625" y1="253.5" x2="1005" y2="253.5" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="3,3"/>
+  <text x="617" y="257.0" text-anchor="end" font-size="9.5" fill="#4b5563">+0</text>
+  <line x1="625" y1="172.8" x2="1005" y2="172.8" stroke="#e5e7eb" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <text x="617" y="176.2" text-anchor="end" font-size="9.5" fill="#4b5563">+1</text>
+  <line x1="625" y1="92.0" x2="1005" y2="92.0" stroke="#e5e7eb" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <text x="617" y="95.5" text-anchor="end" font-size="9.5" fill="#4b5563">+2</text>
+  <line x1="625.0" y1="92" x2="625.0" y2="415" stroke="#d1d5db" stroke-width="1"/>
+  <text x="625.0" y="85" text-anchor="middle" font-size="9.5" font-weight="600" fill="#065f46">Blunt</text>
+  <text x="625.0" y="429" text-anchor="middle" font-size="9.5" font-weight="600" fill="#991b1b">Diplomatic</text>
+  <line x1="720.0" y1="92" x2="720.0" y2="415" stroke="#d1d5db" stroke-width="1"/>
+  <text x="720.0" y="85" text-anchor="middle" font-size="9.5" font-weight="600" fill="#065f46">Terse</text>
+  <text x="720.0" y="429" text-anchor="middle" font-size="9.5" font-weight="600" fill="#991b1b">Verbose</text>
+  <line x1="815.0" y1="92" x2="815.0" y2="415" stroke="#d1d5db" stroke-width="1"/>
+  <text x="815.0" y="85" text-anchor="middle" font-size="9.5" font-weight="600" fill="#065f46">Skeptical</text>
+  <text x="815.0" y="429" text-anchor="middle" font-size="9.5" font-weight="600" fill="#991b1b">Bold</text>
+  <line x1="910.0" y1="92" x2="910.0" y2="415" stroke="#d1d5db" stroke-width="1"/>
+  <text x="910.0" y="85" text-anchor="middle" font-size="9.5" font-weight="600" fill="#065f46">Socratic</text>
+  <text x="910.0" y="429" text-anchor="middle" font-size="9.5" font-weight="600" fill="#991b1b">Direct</text>
+  <line x1="1005.0" y1="92" x2="1005.0" y2="415" stroke="#d1d5db" stroke-width="1"/>
+  <text x="1005.0" y="85" text-anchor="middle" font-size="9.5" font-weight="600" fill="#065f46">Pragmatic</text>
+  <text x="1005.0" y="429" text-anchor="middle" font-size="9.5" font-weight="600" fill="#991b1b">Rule-bound</text>
+  <path d="M 625.0,318.1 L 720.0,318.1 L 815.0,108.1 L 910.0,253.5 L 1005.0,253.5" fill="none" stroke="#111827" stroke-width="2.4" stroke-opacity="0.9"/>
+  <circle cx="625.0" cy="318.1" r="3.4" fill="#111827"/>
+  <circle cx="720.0" cy="318.1" r="3.4" fill="#111827"/>
+  <circle cx="815.0" cy="108.1" r="3.4" fill="#111827"/>
+  <circle cx="910.0" cy="253.5" r="3.4" fill="#111827"/>
+  <circle cx="1005.0" cy="253.5" r="3.4" fill="#111827"/>
+  <path d="M 625.0,285.8 L 720.0,302.0 L 815.0,140.5 L 910.0,253.5 L 1005.0,237.3" fill="none" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="5,3" stroke-opacity="0.9"/>
+  <circle cx="625.0" cy="285.8" r="3.4" fill="#0284c7"/>
+  <circle cx="720.0" cy="302.0" r="3.4" fill="#0284c7"/>
+  <circle cx="815.0" cy="140.5" r="3.4" fill="#0284c7"/>
+  <circle cx="910.0" cy="253.5" r="3.4" fill="#0284c7"/>
+  <circle cx="1005.0" cy="237.3" r="3.4" fill="#0284c7"/>
+  <path d="M 625.0,172.8 L 720.0,334.2 L 815.0,108.1 L 910.0,334.2 L 1005.0,172.8" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-dasharray="2,2" stroke-opacity="0.9"/>
+  <circle cx="625.0" cy="172.8" r="3.4" fill="#7c3aed"/>
+  <circle cx="720.0" cy="334.2" r="3.4" fill="#7c3aed"/>
+  <circle cx="815.0" cy="108.1" r="3.4" fill="#7c3aed"/>
+  <circle cx="910.0" cy="334.2" r="3.4" fill="#7c3aed"/>
+  <circle cx="1005.0" cy="172.8" r="3.4" fill="#7c3aed"/>
+  <path d="M 625.0,398.8 L 720.0,350.4 L 815.0,156.6 L 910.0,237.3 L 1005.0,237.3" fill="none" stroke="#059669" stroke-width="2.6" stroke-opacity="0.9"/>
+  <circle cx="625.0" cy="398.8" r="3.4" fill="#059669"/>
+  <circle cx="720.0" cy="350.4" r="3.4" fill="#059669"/>
+  <circle cx="815.0" cy="156.6" r="3.4" fill="#059669"/>
+  <circle cx="910.0" cy="237.3" r="3.4" fill="#059669"/>
+  <circle cx="1005.0" cy="237.3" r="3.4" fill="#059669"/>
+  <path d="M 625.0,366.6 L 720.0,350.4 L 815.0,108.1 L 910.0,253.5 L 1005.0,269.6" fill="none" stroke="#10b981" stroke-width="2.0" stroke-dasharray="6,3" stroke-opacity="0.9"/>
+  <circle cx="625.0" cy="366.6" r="3.4" fill="#10b981"/>
+  <circle cx="720.0" cy="350.4" r="3.4" fill="#10b981"/>
+  <circle cx="815.0" cy="108.1" r="3.4" fill="#10b981"/>
+  <circle cx="910.0" cy="253.5" r="3.4" fill="#10b981"/>
+  <circle cx="1005.0" cy="269.6" r="3.4" fill="#10b981"/>
+  <path d="M 625.0,415.0 L 720.0,415.0 L 815.0,205.1 L 910.0,354.4 L 1005.0,253.5" fill="none" stroke="#dc2626" stroke-width="1.9" stroke-dasharray="4,2" stroke-opacity="0.9"/>
+  <circle cx="625.0" cy="415.0" r="3.4" fill="#dc2626"/>
+  <circle cx="720.0" cy="415.0" r="3.4" fill="#dc2626"/>
+  <circle cx="815.0" cy="205.1" r="3.4" fill="#dc2626"/>
+  <circle cx="910.0" cy="354.4" r="3.4" fill="#dc2626"/>
+  <circle cx="1005.0" cy="253.5" r="3.4" fill="#dc2626"/>
+  <line x1="610" y1="453" x2="628" y2="453" stroke="#111827" stroke-width="2.4"/>
+  <text x="633" y="456" font-size="9.4" fill="#1f2937">Base Marin-8B</text>
+  <line x1="746" y1="453" x2="764" y2="453" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="5,3"/>
+  <text x="769" y="456" font-size="9.4" fill="#1f2937">Base OLMo-2-7B-SFT</text>
+  <line x1="882" y1="453" x2="900" y2="453" stroke="#7c3aed" stroke-width="2.4" stroke-dasharray="2,2"/>
+  <text x="905" y="456" font-size="9.4" fill="#1f2937">Base Qwen3.5-2B</text>
+  <line x1="610" y1="475" x2="628" y2="475" stroke="#059669" stroke-width="2.6"/>
+  <text x="633" y="478" font-size="9.4" fill="#1f2937">B5 pair-s1 (s600)</text>
+  <line x1="746" y1="475" x2="764" y2="475" stroke="#10b981" stroke-width="2.0" stroke-dasharray="6,3"/>
+  <text x="769" y="478" font-size="9.4" fill="#1f2937">B5 tight-s1 (s600)</text>
+  <line x1="882" y1="475" x2="900" y2="475" stroke="#dc2626" stroke-width="1.9" stroke-dasharray="4,2"/>
+  <text x="905" y="478" font-size="9.4" fill="#1f2937">B4 relgate-pair-s2</text>
+</svg>

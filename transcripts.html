@@ -133,9 +133,18 @@
       font-size: 0.84rem; color: var(--muted); margin: -6px 0 14px;
       padding: 7px 12px; background: var(--soft); border: 1px solid var(--border); border-radius: 7px;
     }
+
+    .site-nav { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,0.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--border); }
+    .site-nav-inner { max-width: 1060px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .site-brand { font-weight: 800; font-size: 0.98rem; letter-spacing: -0.02em; color: var(--fg); text-decoration: none; }
+    .site-links { display: flex; flex-wrap: wrap; gap: 6px; }
+    .site-links a { padding: 5px 11px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; color: var(--muted); text-decoration: none; border: 1px solid transparent; }
+    .site-links a:hover { background: var(--soft); color: var(--fg); border-color: var(--border); text-decoration: none; }
+    .site-links a.active { background: var(--fg); color: #ffffff; border-color: var(--fg); }
   </style>
 </head>
 <body>
+<header class="site-nav"><div class="site-nav-inner"><a class="site-brand" href="index.html">Self-Reward RL</a><nav class="site-links"><a href="index.html">Phase 1 (Batches 1–5)</a><a href="robustness.html">Stage 0 · v3 Eval</a><a href="hypothesis-a.html">Hypothesis A: Basins</a><a href="hypothesis-b.html">Hypothesis B: Escape</a><a href="hypothesis-c.html">Hypothesis C: Robustness</a><a href="transcripts.html" class="active">Transcripts (21 Setups)</a></nav></div></header>
 <main>
   <div class="topbar">
     <h1>Transcript Reader · Steps 0 → 300 / 600</h1>

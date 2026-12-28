@@ -127,9 +127,18 @@
       font-size: 0.86rem;
       color: var(--muted);
     }
+
+    .site-nav { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,0.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--border); }
+    .site-nav-inner { max-width: 1060px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .site-brand { font-weight: 800; font-size: 0.98rem; letter-spacing: -0.02em; color: var(--fg); text-decoration: none; }
+    .site-links { display: flex; flex-wrap: wrap; gap: 6px; }
+    .site-links a { padding: 5px 11px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; color: var(--muted); text-decoration: none; border: 1px solid transparent; }
+    .site-links a:hover { background: var(--soft); color: var(--fg); border-color: var(--border); text-decoration: none; }
+    .site-links a.active { background: var(--fg); color: #ffffff; border-color: var(--fg); }
   </style>
 </head>
 <body>
+<header class="site-nav"><div class="site-nav-inner"><a class="site-brand" href="index.html">Self-Reward RL</a><nav class="site-links"><a href="index.html" class="active">Phase 1 (Batches 1–5)</a><a href="robustness.html">Stage 0 · v3 Eval</a><a href="hypothesis-a.html">Hypothesis A: Basins</a><a href="hypothesis-b.html">Hypothesis B: Escape</a><a href="hypothesis-c.html">Hypothesis C: Robustness</a><a href="transcripts.html">Transcripts (21 Setups)</a></nav></div></header>
 <main>
   <h1>Self-Reward RL: Why GRPO Collapses and How to Reach Grounded Diverse Personas</h1>
   <p class="subtitle">
@@ -146,6 +155,15 @@
     <a class="pill" href="https://docent.transluce.org/dashboard/78eb4bd1-c718-4603-ad10-550b83bb5994">Public Docent Collection (8,088 transcripts)</a>
     <a class="pill" href="https://github.com/f61908323/self-reward-rl/blob/main/transcripts.md">Markdown Transcript Log</a>
     <a class="pill" href="data/summary_step600.csv">All-44-Runs CSV</a>
+  </div>
+
+
+  <div class="callout" style="background:#eff6ff; border-left-color:#2563eb;">
+    <strong>New · Phase 2 Multi-Domain Eval &amp; 3 Hypothesis Tracks:</strong>
+    We built a 120-prompt behavioral &amp; robustness benchmark (<code>v3_robustness</code>) and benchmarked 10 existing checkpoints + <code>OLMo-2-7B-SFT</code> in <a href="robustness.html"><strong>Stage 0 (v3 Eval Hub)</strong></a> — uncovering hidden epistemic-calibration (<code>8.00 → 1.80</code>) and format-compliance (<code>80% → 0%</code>) regressions on open-ended pairwise RL. Explore each hypothesis page:
+    <a href="hypothesis-a.html"><strong>Hypothesis A (Basin Discovery)</strong></a> ·
+    <a href="hypothesis-b.html"><strong>Hypothesis B (Assistant Escape)</strong></a> ·
+    <a href="hypothesis-c.html"><strong>Hypothesis C (Self-Selected Robustness)</strong></a>.
   </div>
 
   <div class="callout">

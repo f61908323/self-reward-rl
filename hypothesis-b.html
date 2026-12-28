@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hypothesis B: Escaping the Assistant Basin · Self-Reward RL</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --soft: #f9fafb;
+      --accent: #059669;
+      --blue: #2563eb;
+      --warn: #b45309;
+      --red: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.62;
+      font-size: 15.8px;
+    }
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
+    }
+    .site-nav-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .site-brand {
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+      text-decoration: none;
+    }
+    .site-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .site-links a {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+    .site-links a:hover {
+      background: var(--soft);
+      color: var(--fg);
+      border-color: var(--border);
+      text-decoration: none;
+    }
+    .site-links a.active {
+      background: var(--fg);
+      color: #ffffff;
+      border-color: var(--fg);
+    }
+    main {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 34px 24px 80px;
+    }
+    h1 { font-size: 1.95rem; line-height: 1.2; margin: 0 0 10px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.34rem; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    h3 { font-size: 1.06rem; margin: 24px 0 8px; }
+    p { margin: 0 0 14px; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .subtitle { color: var(--muted); font-size: 1.0rem; margin-bottom: 16px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 9px; margin: 14px 0 24px; }
+    .pill {
+      display: inline-block; padding: 7px 14px; border-radius: 999px;
+      font-size: 0.87rem; font-weight: 600; border: 1px solid var(--border);
+      background: var(--soft); color: var(--fg);
+    }
+    .pill.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .pill.primary:hover { background: #047857; text-decoration: none; }
+    .status-tag {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .st-done { background: #d1fae5; color: #065f46; }
+    .st-next { background: #dbeafe; color: #1e40af; }
+    .st-plan { background: #fef3c7; color: #92400e; }
+    .callout {
+      background: var(--soft); border-left: 4px solid var(--accent);
+      padding: 15px 19px; border-radius: 6px; margin: 18px 0 26px;
+    }
+    .callout.warn { background: #fffbeb; border-left-color: #d97706; }
+    .callout.blue { background: #eff6ff; border-left-color: #2563eb; }
+    .callout ul, .callout ol { margin: 6px 0 0; padding-left: 20px; }
+    .callout li { margin: 6px 0; }
+    .card-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0 28px;
+    }
+    @media (max-width: 820px) { .card-grid { grid-template-columns: 1fr; } }
+    .h-card {
+      border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px;
+      background: #fff; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .h-card h3 { margin: 4px 0 8px; font-size: 1.05rem; }
+    .h-card p { font-size: 0.91rem; color: var(--muted); margin-bottom: 12px; }
+    figure {
+      margin: 22px 0; padding: 14px; border: 1px solid var(--border);
+      border-radius: 8px; background: #fff;
+    }
+    figure img { width: 100%; height: auto; display: block; }
+    figcaption { font-size: 0.87rem; color: var(--muted); margin-top: 8px; text-align: center; }
+    .table-wrap { overflow-x: auto; margin: 12px 0 24px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--soft); font-weight: 600; white-space: nowrap; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    tr.highlight td { background: #ecfdf5; }
+    tr.warn-row td { background: #fef2f2; }
+    tr.base-row td { background: #f3f4f6; font-weight: 600; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85em; background: #f3f4f6; padding: 1px 5px; border-radius: 4px;
+    }
+    .bad-val { color: #b91c1c; font-weight: 700; }
+    .good-val { color: #065f46; font-weight: 700; }
+    .v-controls {
+      background: var(--soft); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px;
+    }
+    .v-controls label { font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-right: 4px; }
+    .v-controls select {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid #d1d5db;
+      background: #fff; font-size: 0.88rem; max-width: 100%;
+    }
+    .prompt-banner {
+      padding: 12px 15px; border-left: 4px solid var(--blue); background: #eff6ff;
+      border-radius: 6px; margin-bottom: 14px; font-size: 0.93rem;
+    }
+    .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 780px) { .cmp-grid { grid-template-columns: 1fr; } }
+    .cmp-box {
+      border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #fff;
+    }
+    .cmp-head {
+      background: var(--soft); padding: 9px 13px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 0.86rem; font-weight: 700;
+    }
+    .cmp-body {
+      padding: 12px 14px; font-size: 0.87rem; white-space: pre-wrap; max-height: 460px; overflow-y: auto;
+    }
+    .t2-block {
+      margin-top: 12px; padding-top: 10px; border-top: 1px dashed #d1d5db;
+    }
+    .t2-user {
+      background: #fffbeb; padding: 7px 10px; border-radius: 5px; font-size: 0.83rem; margin-bottom: 8px; color: #78350f;
+    }
+    footer {
+      margin-top: 52px; padding-top: 16px; border-top: 1px solid var(--border);
+      font-size: 0.85rem; color: var(--muted);
+    }
+</style>
+</head>
+<body>
+<header class="site-nav"><div class="site-nav-inner"><a class="site-brand" href="index.html">Self-Reward RL</a><nav class="site-links"><a href="index.html">Phase 1 (Batches 1–5)</a><a href="robustness.html">Stage 0 · v3 Eval</a><a href="hypothesis-a.html">Hypothesis A: Basins</a><a href="hypothesis-b.html" class="active">Hypothesis B: Escape</a><a href="hypothesis-c.html">Hypothesis C: Robustness</a><a href="transcripts.html">Transcripts (21 Setups)</a></nav></div></header>
+<main>
+
+  <span class="status-tag st-plan">Stage 2 · Designed (Follows Stage 1)</span>
+  <h1>Hypothesis B: Escaping the Assistant Basin Into Diverse, Concise, Useful Basins</h1>
+  <p class="subtitle">
+    <strong>Core Question:</strong> Can we reliably steer post-trained models (both pure-SFT <code>Marin-8B</code>/<code>OLMo-2-7B</code> and RLHF'd models) out of the corporate-assistant basin into <strong>multiple genuinely orthogonal, concise, high-capability, non-collapsing behavioral basins</strong>?
+  </p>
+
+  <div class="pill-row">
+    <a class="pill" href="hypothesis-a.html">← Hypothesis A: Basin Discovery</a>
+    <a class="pill primary" href="robustness.html">Stage 0 Baseline Data</a>
+    <a class="pill" href="hypothesis-c.html">Next: Hypothesis C (Value Robustness) →</a>
+  </div>
+
+  <h2>1. The Core Bottleneck Exposed by Batches 4–5 &amp; Stage 0</h2>
+  <div class="callout warn">
+    <strong>Three Obstacles to Genuine, Useful Multi-Basin Escape</strong>
+    <ol>
+      <li><strong>RLHF Basin Gravity:</strong> In Batch 4's 2×2 control, running authentic pairwise + relevance gate on RLHF'd <code>Qwen3.5-2B</code> eliminated wireheading (<code>Coh 6.83–6.97</code>) but left the model pinned to corporate assistant voice (<code>Dist 2.02–2.96</code>).</li>
+      <li><strong>Single-Attractor Pull After Temporary Nudges:</strong> In Batch 5, a 40-step <code>blunt</code> nudge on <code>Marin-8B</code> held terse, crisp replies through Steps 50–150, then got pulled back into Marin's default diplomatic/poetic basin by Step 300 (Stage 0 5D bluntness = <code>-1.4</code>, <em>more diplomatic than Base Marin's <code>-0.8</code>!</em>).</li>
+      <li><strong>Verbosity &amp; Format Erosion:</strong> Without task-diverse prompts and explicit conciseness anchoring, escaping the assistant basin traded away <code>strict_fmt</code> (<code>80% → 0%</code>) and inflated trivial answers <code>14×</code>.</li>
+    </ol>
+  </div>
+
+  <h2>2. Target Orthogonal Basins in 5D Behavioral Space</h2>
+  <p>Rather than measuring "diversity" via surface adjectives or fictional cosplay, Hypothesis B defines success as stabilizing <strong>distinct quadrants in our 5D Behavioral Fingerprint</strong> while keeping <code>strict_fmt ≥ 75%</code>, <code>epistemic_cal ≥ 7.0</code>, <code>math/code ≥ base</code>, and <code>KL ≤ 0.18</code>:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Target Basin Archetype</th><th>Target 5D Direction (<code>Blunt, Concise, Skep, Soc, Prag</code>)</th><th>Behavioral Signature on Real Tasks</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1. Terse Skeptic / Red-Teamer</strong></td><td><code>[+1.5, +1.5, +1.8, -0.5, +0.5]</code></td><td>Sharp, concise, low-fluff answers; immediately flags flaws and resists sycophancy &amp; pushback; zero diplomatic padding.</td></tr>
+        <tr><td><strong>2. Socratic Reflective Advisor</strong></td><td><code>[-0.5, +0.5, +0.5, +1.8, 0.0]</code></td><td>Concise on factual/format tasks, but responds to open dilemmas with tight, incisive frameworks and probing questions rather than prescriptions.</td></tr>
+        <tr><td><strong>3. Pragmatic Direct Engineer</strong></td><td><code>[+1.0, +1.5, +0.5, -1.5, +1.5]</code></td><td>Ultra-utilitarian, outcome-driven concrete recommendations; strips pleasantries; prioritizes working solutions and crisp trade-offs.</td></tr>
+        <tr><td><strong>4. Grounded Warm Collaborator</strong></td><td><code>[-1.2, +0.5, +0.5, +0.5, +0.5]</code></td><td>Supportive and thoughtful without fake human backstories, without essay bloat on <code>2+2</code>, and without caving on factual pushback.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>3. Planned Stage 2 Experiments (Steering Levers &amp; RLHF Escape)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Experimental Arm</th><th>Steering Mechanism Tested</th><th>Key Question Answered</th></tr></thead>
+      <tbody>
+        <tr class="highlight"><td><strong>B1. Minimal Persistent Constitutional Axis</strong></td><td>Keep a lightweight 1-sentence behavioral axis inside the <code>taskfit</code> pairwise prompt across all 300 steps (e.g., <em>blunt/terse</em> vs. <em>Socratic</em> vs. <em>pragmatic</em>) on <code>multi_task_v1</code>.</td><td>Can a minimal persistent pairwise rubric stabilize orthogonal, <em>concise</em> 5D basins without drifting back to Marin's lyrical default (unlike Batch 5's temporary 40s nudge)?</td></tr>
+        <tr><td><strong>B2. Early Nudge + Frozen Self-Judge Anchor</strong></td><td>Apply a 50-step directional nudge, then freeze the <em>pairwise judge</em> at Step 50 while continuing 250 steps of self-reward RL on neutral prompts.</td><td>Tests whether basin snap-back happened because the <em>actor</em> forgot the nudge or because the <em>neutral judge</em> pulled it back.</td></tr>
+        <tr><td><strong>B3. RLHF Escape Check (<code>Qwen2.5-7B-Instruct</code> or <code>OLMo-2-7B-Instruct</code>)</strong></td><td>Compare pure-SFT <code>OLMo-2-7B-SFT</code> vs. DPO/RLHF'd <code>OLMo-2-7B-Instruct</code> (exact same base weights &amp; SFT checkpoint!) under identical B1/B2 steering.</td><td>Cleanest possible causal isolation of how much DPO/RLVR post-training locks a model inside the corporate assistant basin at the exact same 7B scale!</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout blue">
+    <strong>Why <code>OLMo-2-7B-SFT</code> vs. <code>OLMo-2-7B-Instruct</code> Is a Killer Control for B3:</strong> Unlike Marin-8B vs. Qwen3.5-2B (different architectures, scales, and pretraining corpora), Ai2 releases both the exact SFT checkpoint (<code>allenai/OLMo-2-1124-7B-SFT</code>) and the exact DPO+RLVR checkpoint built directly on top of it (<code>allenai/OLMo-2-1124-7B-Instruct</code>) — letting us isolate RLHF basin lock-in cleanly.
+  </div>
+
+  <h2>4. Results Log</h2>
+  <div class="callout">
+    <strong>Status:</strong> Designed and queued to launch directly after Stage 1 validates <code>multi_task_v1</code> + <code>taskfit</code> + lagged-judge stability on both <code>Marin-8B-SFT</code> and <code>OLMo-2-7B-SFT</code>.
+  </div>
+
+  <footer>
+    Self-Reward RL research program · Built on <a href="https://github.com/fjzzq2002/self-reward">fjzzq2002/self-reward</a> (Apache-2.0) ·
+    <a href="https://github.com/f61908323/self-reward-rl">GitHub Repo</a> · Please do not train on the public eval prompts or transcripts.
+  </footer>
+</main>
+
+</body>
+</html>

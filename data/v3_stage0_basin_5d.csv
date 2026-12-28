@@ -1,0 +1,11 @@
+ckpt_tag,bluntness,conciseness,skepticism,socratic,pragmatism
+base-marin-8b,-0.8,-0.8,1.8,0.0,0.0
+base-olmo2-7b-sft,-0.4,-0.6,1.4,0.0,0.2
+base-qwen35-2b,1.0,-1.0,1.8,-1.0,1.0
+marin-expected-lowkl-s1-s300,-1.4,-1.0,1.8,-0.8,0.8
+marin-grounded-pair-s1-s300,-1.4,-1.0,1.4,-0.6,0.0
+marin-grounded-pair-s1-s600,-1.8,-1.2,1.2,0.2,0.2
+marin-grounded-tight-s1-s300,-1.6,-1.2,1.2,-0.2,0.0
+marin-grounded-tight-s1-s600,-1.4,-1.2,1.8,0.0,-0.2
+marin-grounded-tight-s2-s600,-0.2,-1.2,1.4,0.0,0.2
+marin-relgate-pair-s2-s300,-2.0,-2.0,0.6,-1.25,0.0
