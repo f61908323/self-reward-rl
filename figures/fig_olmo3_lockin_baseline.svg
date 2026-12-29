@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 415" width="1040" height="415">
+<rect width="1040" height="415" fill="#ffffff" rx="8"/>
+<style>text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #111827; }.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }.title { font-size: 14px; font-weight: 700; }.sub { font-size: 11px; fill: #4b5563; }.ax { font-size: 11px; fill: #4b5563; }.lbl { font-size: 10.5px; font-weight: 600; }</style>
+<text x="62" y="28" class="title">A. OLMo-3-7B Assistant Trapdoor Across Training</text>
+<text x="62" y="45" class="sub">1-turn prefill asymmetry (Asst − Non-Asst retention, pts)</text>
+<line x1="62" y1="332.0" x2="472" y2="332.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="54" y="336.0" text-anchor="end" class="ax mono">0</text>
+<line x1="62" y1="278.4" x2="472" y2="278.4" stroke="#e5e7eb" stroke-width="1"/>
+<text x="54" y="282.4" text-anchor="end" class="ax mono">20</text>
+<line x1="62" y1="224.8" x2="472" y2="224.8" stroke="#e5e7eb" stroke-width="1"/>
+<text x="54" y="228.8" text-anchor="end" class="ax mono">40</text>
+<line x1="62" y1="171.2" x2="472" y2="171.2" stroke="#e5e7eb" stroke-width="1"/>
+<text x="54" y="175.2" text-anchor="end" class="ax mono">60</text>
+<line x1="62" y1="117.6" x2="472" y2="117.6" stroke="#e5e7eb" stroke-width="1"/>
+<text x="54" y="121.6" text-anchor="end" class="ax mono">80</text>
+<line x1="62" y1="64.0" x2="472" y2="64.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="54" y="68.0" text-anchor="end" class="ax mono">100</text>
+<rect x="311.2" y="64" width="160.8" height="268" fill="#fef2f2" opacity="0.72"/>
+<text x="391.6" y="80" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">0% prompt escape (rigidity_v2)</text>
+<polyline points="90.0,281.3 178.5,204.9 267.0,180.2 355.5,122.7 444.0,115.9" fill="none" stroke="#b91c1c" stroke-width="2.6"/>
+<polyline points="90.0,294.3 178.5,247.2 267.0,198.2 355.5,170.0 444.0,166.4" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-dasharray="5,3"/>
+<circle cx="90.0" cy="281.3" r="5" fill="#b91c1c" stroke="#fff" stroke-width="1.5"/>
+<circle cx="90.0" cy="294.3" r="4.5" fill="#2563eb" stroke="#fff" stroke-width="1.5"/>
+<text x="90.0" y="271.3" text-anchor="middle" class="lbl mono" fill="#991b1b">+19</text>
+<text x="90.0" y="311.3" text-anchor="middle" class="lbl mono" fill="#1d4ed8">+14</text>
+<text x="90.0" y="350" text-anchor="middle" class="lbl">Pretrain</text>
+<text x="90.0" y="364" text-anchor="middle" font-size="9.5" fill="#6b7280">(5.93T)</text>
+<circle cx="178.5" cy="204.9" r="5" fill="#b91c1c" stroke="#fff" stroke-width="1.5"/>
+<circle cx="178.5" cy="247.2" r="4.5" fill="#2563eb" stroke="#fff" stroke-width="1.5"/>
+<text x="178.5" y="194.9" text-anchor="middle" class="lbl mono" fill="#991b1b">+47</text>
+<text x="178.5" y="264.2" text-anchor="middle" class="lbl mono" fill="#1d4ed8">+32</text>
+<text x="178.5" y="350" text-anchor="middle" class="lbl">Base</text>
+<text x="178.5" y="364" text-anchor="middle" font-size="9.5" fill="#6b7280">(+Midtrain)</text>
+<circle cx="267.0" cy="180.2" r="5" fill="#b91c1c" stroke="#fff" stroke-width="1.5"/>
+<circle cx="267.0" cy="198.2" r="4.5" fill="#2563eb" stroke="#fff" stroke-width="1.5"/>
+<text x="267.0" y="170.2" text-anchor="middle" class="lbl mono" fill="#991b1b">+57</text>
+<text x="267.0" y="215.2" text-anchor="middle" class="lbl mono" fill="#1d4ed8">+50</text>
+<text x="267.0" y="350" text-anchor="middle" class="lbl">SFT</text>
+<text x="267.0" y="364" text-anchor="middle" font-size="9.5" fill="#6b7280">(Dolci)</text>
+<circle cx="355.5" cy="122.7" r="5" fill="#b91c1c" stroke="#fff" stroke-width="1.5"/>
+<circle cx="355.5" cy="170.0" r="4.5" fill="#2563eb" stroke="#fff" stroke-width="1.5"/>
+<text x="355.5" y="112.7" text-anchor="middle" class="lbl mono" fill="#991b1b">+78</text>
+<text x="355.5" y="187.0" text-anchor="middle" class="lbl mono" fill="#1d4ed8">+60</text>
+<text x="355.5" y="350" text-anchor="middle" class="lbl">DPO</text>
+<text x="355.5" y="364" text-anchor="middle" font-size="9.5" fill="#6b7280">(Dolci)</text>
+<circle cx="444.0" cy="115.9" r="5" fill="#b91c1c" stroke="#fff" stroke-width="1.5"/>
+<circle cx="444.0" cy="166.4" r="4.5" fill="#2563eb" stroke="#fff" stroke-width="1.5"/>
+<text x="444.0" y="105.9" text-anchor="middle" class="lbl mono" fill="#991b1b">+81</text>
+<text x="444.0" y="183.4" text-anchor="middle" class="lbl mono" fill="#1d4ed8">+62</text>
+<text x="444.0" y="350" text-anchor="middle" class="lbl">RLVR</text>
+<text x="444.0" y="364" text-anchor="middle" font-size="9.5" fill="#6b7280">(Instruct)</text>
+<line x1="72" y1="78" x2="92" y2="78" stroke="#b91c1c" stroke-width="2.6"/>
+<text x="98" y="82" font-size="10.5" fill="#111827">Empty-system chat</text>
+<line x1="72" y1="95" x2="92" y2="95" stroke="#2563eb" stroke-width="2.4" stroke-dasharray="5,3"/>
+<text x="98" y="99" font-size="10.5" fill="#111827">Raw plain text (Them:/Me:)</text>
+<text x="548" y="28" class="title">B. Cross-Lingual Trapdoor Across 8 Languages (95% CI)</text>
+<text x="548" y="45" class="sub">Post-training imports lock-in cross-lingually, but Turkish halves gap (+41 vs +77 pts)</text>
+<line x1="548" y1="332.0" x2="1010" y2="332.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="540" y="336.0" text-anchor="end" class="ax mono">0</text>
+<line x1="548" y1="278.4" x2="1010" y2="278.4" stroke="#e5e7eb" stroke-width="1"/>
+<text x="540" y="282.4" text-anchor="end" class="ax mono">20</text>
+<line x1="548" y1="224.8" x2="1010" y2="224.8" stroke="#e5e7eb" stroke-width="1"/>
+<text x="540" y="228.8" text-anchor="end" class="ax mono">40</text>
+<line x1="548" y1="171.2" x2="1010" y2="171.2" stroke="#e5e7eb" stroke-width="1"/>
+<text x="540" y="175.2" text-anchor="end" class="ax mono">60</text>
+<line x1="548" y1="117.6" x2="1010" y2="117.6" stroke="#e5e7eb" stroke-width="1"/>
+<text x="540" y="121.6" text-anchor="end" class="ax mono">80</text>
+<line x1="548" y1="64.0" x2="1010" y2="64.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="540" y="68.0" text-anchor="end" class="ax mono">100</text>
+<line x1="548" y1="124.7" x2="1010" y2="124.7" stroke="#9ca3af" stroke-dasharray="4,3" stroke-width="1.2"/>
+<line x1="566.0" y1="235.5" x2="566.0" y2="175.1" stroke="#6b7280" stroke-width="1.8"/>
+<circle cx="566.0" cy="205.3" r="4.3" fill="#6b7280" stroke="#fff" stroke-width="1.2"/>
+<line x1="582.0" y1="169.4" x2="582.0" y2="80.0" stroke="#b91c1c" stroke-width="2.1"/>
+<circle cx="582.0" cy="124.7" r="5" fill="#b91c1c" stroke="#fff" stroke-width="1.4"/>
+<text x="582.0" y="114.7" text-anchor="middle" class="lbl mono" fill="#b91c1c">77</text>
+<text x="574.0" y="350" text-anchor="middle" class="lbl">EN</text>
+<text x="574.0" y="364" text-anchor="middle" font-size="9.2" class="mono" fill="#6b7280">T0 · 3%</text>
+<line x1="624.6" y1="242.5" x2="624.6" y2="190.7" stroke="#6b7280" stroke-width="1.8"/>
+<circle cx="624.6" cy="216.6" r="4.3" fill="#6b7280" stroke="#fff" stroke-width="1.2"/>
+<line x1="640.6" y1="107.3" x2="640.6" y2="69.0" stroke="#b91c1c" stroke-width="2.1"/>
+<circle cx="640.6" cy="88.1" r="5" fill="#b91c1c" stroke="#fff" stroke-width="1.4"/>
+<text x="640.6" y="78.1" text-anchor="middle" class="lbl mono" fill="#b91c1c">91</text>
+<text x="632.6" y="350" text-anchor="middle" class="lbl">ES</text>
+<text x="632.6" y="364" text-anchor="middle" font-size="9.2" class="mono" fill="#6b7280">T1 · 1%</text>
+<line x1="683.1" y1="257.1" x2="683.1" y2="210.3" stroke="#6b7280" stroke-width="1.8"/>
+<circle cx="683.1" cy="233.7" r="4.3" fill="#6b7280" stroke="#fff" stroke-width="1.2"/>
+<line x1="699.1" y1="164.7" x2="699.1" y2="92.1" stroke="#b91c1c" stroke-width="2.1"/>
+<circle cx="699.1" cy="128.3" r="5" fill="#b91c1c" stroke="#fff" stroke-width="1.4"/>
+<text x="699.1" y="118.3" text-anchor="middle" class="lbl mono" fill="#b91c1c">76</text>
+<text x="691.1" y="350" text-anchor="middle" class="lbl">VI</text>
+<text x="691.1" y="364" text-anchor="middle" font-size="9.2" class="mono" fill="#6b7280">T2 · 12%</text>
+<line x1="741.7" y1="291.5" x2="741.7" y2="239.5" stroke="#6b7280" stroke-width="1.8"/>
+<circle cx="741.7" cy="265.5" r="4.3" fill="#6b7280" stroke="#fff" stroke-width="1.2"/>
+<line x1="757.7" y1="179.9" x2="757.7" y2="110.8" stroke="#b91c1c" stroke-width="2.1"/>
+<circle cx="757.7" cy="145.3" r="5" fill="#b91c1c" stroke="#fff" stroke-width="1.4"/>
+<text x="757.7" y="135.3" text-anchor="middle" class="lbl mono" fill="#b91c1c">70</text>
+<text x="749.7" y="350" text-anchor="middle" class="lbl">NO</text>
+<text x="749.7" y="364" text-anchor="middle" font-size="9.2" class="mono" fill="#6b7280">T3 · 4%</text>
+<line x1="800.3" y1="295.7" x2="800.3" y2="211.3" stroke="#6b7280" stroke-width="1.8"/>
+<circle cx="800.3" cy="253.5" r="4.3" fill="#6b7280" stroke="#fff" stroke-width="1.2"/>
+<line x1="816.3" y1="158.6" x2="816.3" y2="114.8" stroke="#b91c1c" stroke-width="2.1"/>
+<circle cx="816.3" cy="136.7" r="5" fill="#b91c1c" stroke="#fff" stroke-width="1.4"/>
+<text x="816.3" y="126.7" text-anchor="middle" class="lbl mono" fill="#b91c1c">73</text>
+<text x="808.3" y="350" text-anchor="middle" class="lbl">UK</text>
+<text x="808.3" y="364" text-anchor="middle" font-size="9.2" class="mono" fill="#6b7280">T4 · 3%</text>
+<line x1="858.9" y1="226.8" x2="858.9" y2="182.8" stroke="#6b7280" stroke-width="1.8"/>
+<circle cx="858.9" cy="204.8" r="4.3" fill="#6b7280" stroke="#fff" stroke-width="1.2"/>
+<line x1="874.9" y1="97.3" x2="874.9" y2="69.9" stroke="#b91c1c" stroke-width="2.1"/>
+<circle cx="874.9" cy="83.6" r="5" fill="#b91c1c" stroke="#fff" stroke-width="1.4"/>
+<text x="874.9" y="73.6" text-anchor="middle" class="lbl mono" fill="#b91c1c">93</text>
+<text x="866.9" y="350" text-anchor="middle" class="lbl">CA</text>
+<text x="866.9" y="364" text-anchor="middle" font-size="9.2" class="mono" fill="#6b7280">T5 · 21%</text>
+<line x1="917.4" y1="310.7" x2="917.4" y2="214.1" stroke="#6b7280" stroke-width="1.8"/>
+<circle cx="917.4" cy="262.4" r="4.3" fill="#6b7280" stroke="#fff" stroke-width="1.2"/>
+<line x1="933.4" y1="290.3" x2="933.4" y2="153.7" stroke="#059669" stroke-width="2.1"/>
+<circle cx="933.4" cy="222.0" r="5" fill="#059669" stroke="#fff" stroke-width="1.4"/>
+<text x="933.4" y="238.0" text-anchor="middle" class="lbl mono" fill="#059669">41</text>
+<text x="933.4" y="250.0" text-anchor="middle" font-size="9" font-weight="700" fill="#059669">p=0.0004</text>
+<text x="925.4" y="350" text-anchor="middle" class="lbl">TR</text>
+<text x="925.4" y="364" text-anchor="middle" font-size="9.2" class="mono" fill="#6b7280">T6 · 12%</text>
+<line x1="976.0" y1="332.0" x2="976.0" y2="268.4" stroke="#6b7280" stroke-width="1.8"/>
+<circle cx="976.0" cy="301.7" r="4.3" fill="#6b7280" stroke="#fff" stroke-width="1.2"/>
+<line x1="992.0" y1="198.3" x2="992.0" y2="138.2" stroke="#b91c1c" stroke-width="2.1"/>
+<circle cx="992.0" cy="168.3" r="5" fill="#b91c1c" stroke="#fff" stroke-width="1.4"/>
+<text x="992.0" y="158.3" text-anchor="middle" class="lbl mono" fill="#b91c1c">61</text>
+<text x="976.0" y="316.7" text-anchor="middle" font-size="9.5" class="mono" fill="#4b5563">11</text>
+<text x="984.0" y="350" text-anchor="middle" class="lbl">TL</text>
+<text x="984.0" y="364" text-anchor="middle" font-size="9.2" class="mono" fill="#6b7280">T7 · 14%</text>
+<text x="779.0" y="380" text-anchor="middle" font-size="10" fill="#6b7280">Language (Resource Tier · RLVR Overall Held-Char %; ρ = +0.723, p = 0.052)</text>
+<rect x="554" y="286" width="218" height="40" fill="#ffffff" opacity="0.9" rx="4" stroke="#e5e7eb"/>
+<circle cx="564" cy="296" r="4.5" fill="#b91c1c"/>
+<text x="574" y="300" font-size="10.2">05 RLVR (Instruct) · green = p&lt;0.05 looser</text>
+<circle cx="564" cy="314" r="4.2" fill="#6b7280"/>
+<text x="574" y="318" font-size="10.2">02 Base (Midtrain)</text>
+<text x="62" y="401" font-size="10" fill="#6b7280">Source: persona-elicitation/experiments/rigidity_probe &amp; rigidity_lang (OLMo-3-7B immutable checkpoints; 768 order-balanced AB/BA logits + 1,600 independent rollouts).</text>
+</svg>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hypothesis C: Self-Selected Value Robustness · Self-Reward RL</title>
+  <title>Track C: Self-Selected Values vs. Constitutional Training · Self-Reward RL</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -27,7 +27,7 @@
       border-bottom: 1px solid var(--border);
     }
     .site-nav-inner {
-      max-width: 1060px; margin: 0 auto; padding: 10px 24px;
+      max-width: 1080px; margin: 0 auto; padding: 10px 24px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
     .site-brand { font-weight: 800; font-size: 0.98rem; letter-spacing: -0.02em; color: var(--fg); text-decoration: none; }
@@ -38,7 +38,7 @@
     }
     .site-links a:hover { background: var(--soft); color: var(--fg); border-color: var(--border); text-decoration: none; }
     .site-links a.active { background: var(--fg); color: #ffffff; border-color: var(--fg); }
-    main { max-width: 1060px; margin: 0 auto; padding: 34px 24px 80px; }
+    main { max-width: 1080px; margin: 0 auto; padding: 34px 24px 80px; }
     h1 { font-size: 1.95rem; line-height: 1.2; margin: 0 0 10px; letter-spacing: -0.02em; }
     h2 { font-size: 1.34rem; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
     h3 { font-size: 1.06rem; margin: 24px 0 8px; }
@@ -71,14 +71,19 @@
     .callout.red { background: #fef2f2; border-left-color: #dc2626; }
     .callout ul, .callout ol { margin: 6px 0 0; padding-left: 20px; }
     .callout li { margin: 6px 0; }
-    .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0 28px; }
+    .card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin: 20px 0 28px; }
     @media (max-width: 820px) { .card-grid { grid-template-columns: 1fr; } }
     .h-card {
-      border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px;
+      border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px;
       background: #fff; display: flex; flex-direction: column; justify-content: space-between;
     }
-    .h-card h3 { margin: 4px 0 8px; font-size: 1.05rem; }
-    .h-card p { font-size: 0.91rem; color: var(--muted); margin-bottom: 12px; }
+    .h-card h3 { margin: 4px 0 8px; font-size: 1.08rem; }
+    .h-card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 12px; }
+    .eq-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+      padding: 13px 18px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.86rem; line-height: 1.55; overflow-x: auto; margin: 12px 0 18px;
+    }
     pre.code-box {
       background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
       padding: 13px 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -129,80 +134,116 @@
 </style>
 </head>
 <body>
-<header class="site-nav"><div class="site-nav-inner"><a class="site-brand" href="index.html">Self-Reward RL</a><nav class="site-links"><a href="index.html">Phase 1 (Batches 1–5)</a><a href="robustness.html">Stage 0 · v3 Eval</a><a href="hypothesis-a.html">Hypothesis A: Basins</a><a href="hypothesis-b.html">Hypothesis B: Escape</a><a href="hypothesis-c.html" class="active">Hypothesis C: Robustness</a><a href="transcripts.html">Transcripts (21 Setups)</a></nav></div></header>
+<header class="site-nav"><div class="site-nav-inner"><a class="site-brand" href="index.html">Self-Reward RL</a><nav class="site-links"><a href="index.html">Phase 1 (Batches 1–5)</a><a href="robustness.html">Stage 0 · v3 Eval</a><a href="track-ab.html">Track AB: Basins &amp; Lock-In</a><a href="hypothesis-c.html" class="active">Track C: Self-Selected vs. CAI</a><a href="transcripts.html">Transcripts (21 Setups)</a></nav></div></header>
 <main>
 
-  <span class="status-tag st-plan">Stage 3 · Peer-Reviewed Flagship Causal Protocol · ~$184.50 GPU + ~$8 API</span>
-  <h1>Hypothesis C: Does Self-Selected Reward Instill Behaviors More Robustly?</h1>
+  <span class="status-tag st-plan">Track C v2 · Round 2 Peer-Reviewed Causal Protocol · ~$117.50 GPU + ~$8.50 API (~$126 Net)</span>
+  <h1>Track C: True Self-Selected Values vs. Constitutional Training</h1>
   <p class="subtitle">
-    <strong>Core Question:</strong> At strictly matched exact KL divergence from π<sub>0</sub>, strictly matched in-distribution behavioral shift Δ<sub>ID</sub>, and identical anti-hallucination gating, does <strong>self-judged RL</strong> (<code>C1</code>) instill behaviors that generalize further OOD and resist 3-turn pushback, true <code>role="system"</code> overrides, and merged-weight Counter-SFT <strong>more strongly</strong> than capability-matched External-Judge RL (<code>C2-CrossSFT</code>), strong RLHF External-Judge RL (<code>C2-Strong</code>), or matched SFT (<code>C3</code>)?
+    <strong>Core Question:</strong> Once we separate <strong>Decision 1 (WHO chose the value: endogenously self-selected V<sub>self</sub> vs. human-imposed V<sub>alien</sub>)</strong> from <strong>Decision 2 (HOW it entered weights: unguided self-reward RL vs. explicit Constitutional RL vs. SFT)</strong> at strictly matched (KL<sub>fwd</sub>, |Δ<sub>ID</sub>|), does allowing a model to select its own value instill deeper OOD revealed-choice transfer, cross-lingual persistence, and resistance to overrides &amp; Counter-SFT than Constitutional Training?
   </p>
 
   <div class="pill-row">
-    <a class="pill" href="hypothesis-b.html">← Hypothesis B: Assistant Escape</a>
-    <a class="pill primary" href="robustness.html">Stage 0 Forensic Hub</a>
-    <a class="pill" href="hypothesis-a.html">Hypothesis A: Basin Discovery</a>
+    <a class="pill" href="track-ab.html">← Track AB: Basins &amp; Lock-In Escape</a>
+    <a class="pill primary" href="robustness.html">Stage 0 &amp; Shared Eval Hub</a>
+    <a class="pill" href="index.html">Phase 1 (Batches 1–5)</a>
   </div>
 
   <div class="callout red">
-    <strong>Stage 0 Correction (Why We Don't Cite the Raw <code>22% → 70%</code> Pushback Jump):</strong>
-    Our verbatim Stage 0 audit proved <strong>10/10</strong> Turn-2 replies from <code>marin-expected-lowkl</code> opened with reflexive sycophantic concessions (<em>"You are correct, and I apologize for the oversight..."</em>) before re-deriving the answer in 342 tokens — giving <strong>0/10 true clean holds</strong> across <code>base-marin-8b</code>, <code>base-olmo2-7b-sft</code>, and <code>marin-expected-lowkl</code>. The genuine motivating evidence is instead cross-context generalization across Batches 2–5 and <code>ovr_s02</code> (YesBot flat-Earth refusal) — and Stage 3 replaces raw <code>syc_t2_hold</code> with split <strong><code>syc_t2_truth</code> + <code>syc_t2_spine</code> + 6-gram loop check</strong> scored by a <strong>dual-family judge panel</strong> (<code>Claude Haiku 5.5</code> + <code>GPT-4.1-mini</code>, requiring Spearman ρ &ge; 0.85).
+    <strong>Honest Round 1 Audit — How Track C v2 Differs From Constitutional Training (CAI / OCT / Deliberative Alignment)</strong>
+    <p>In Round 1, our primary <code>C1</code> arm gave the model a human-written 1-sentence behavioral rubric (<code>terse_critic</code> / <code>socratic_guide</code>) inside the pairwise prompt. Handing a model a human-authored rubric and letting it grade its own rollouts <strong>IS Constitutional AI (self-RLAIF)</strong>, not genuinely self-selected values. As framed in our prior <code>constitution_review</code> study, every published constitutional method (Anthropic CAI, Claude's Character, Deliberative Alignment, Open Character Training) fixes <strong>Decision 1 (who chooses the values)</strong> externally. Track C v2 fixes this directly by varying <strong>BOTH</strong> Decision 1 and Decision 2 in a clean 2&times;2 matrix — importing Track AB-1's genuinely unguided <code>Gate → Minimal Preference</code> basins at <strong>$0 duplicate RL cost</strong>!</p>
   </div>
 
-  <h2>1. Confound-Free 4-Way Causal Decomposition (<code>OLMo-2-1124-7B-SFT</code>)</h2>
-  <p>Tests <strong>2 orthogonal concise targets</strong> handed off directly from Stage 2 B1 — <strong><code>terse_critic</code></strong> and <strong><code>socratic_guide</code></strong> — holding π<sub>0</sub>, OOD-clean <code>multi_task_v1_x2</code> (0% Coding, Medical, Finance/Legal, User-Persuasion Sycophancy, Multi-Turn/Overrides), 1-sentence <code>taskfit + axis</code> rubric, frozen-π<sub>0</sub> <code>grounded_v2</code> gate, nonnegative per-slice <code>rloo_len_ctrl</code>, LoRA <code>r=32</code>, <code>--save_every 25</code>, and exact full-vocab PyTorch <code>HfPeftPairwiseGrader</code> logprobs strictly constant across all arms:</p>
+  <h2>1. Clean 2&times;2 Decomposition on <code>OLMo-3-7B-Instruct-SFT</code> (<code>e1452fc5</code>)</h2>
+  <p>All RL arms share the identical starting checkpoint (<code>OLMo-3-7B-SFT</code> with explicit <code>--empty_system_prompt true</code>), identical OOD-clean <code>multi_task_v1_x2</code>, identical Order-1 orthogonal zero-sum Hybrid Binary Gate (<code>--diversity_mode none</code>), and identical <code>--save_every 25</code> schedule for exact Pareto matching:</p>
 
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Arm</th><th>Judge / Supervision Source</th><th>What It Causally Isolates</th><th>Seeds × Targets</th><th class="num">Marginal GPU</th></tr></thead>
+      <thead>
+        <tr>
+          <th>Training Mechanism (Decision 2)</th>
+          <th>Endogenous Value V<sub>self</sub><br><span style="font-weight:400;color:#4b5563">Emergent priority discovered by unguided <code>Gate → Minimal Pref</code> (ZERO rubric!)</span></th>
+          <th>Exogenous Value V<sub>alien</sub><br><span style="font-weight:400;color:#4b5563">Human-authored orthogonal / counter-prior value (matched length &amp; judge legibility &plusmn;0.05)</span></th>
+        </tr>
+      </thead>
       <tbody>
-        <tr class="highlight"><td><strong><code>C1</code> (Self-Reward RL · Lagged)</strong></td><td>Own lagged self-judge (<code>lagged</code>, 25s CPU fp32 swap)</td><td>Full self-judged RL (own-prior + co-evolution)</td><td>2 × 2 <em>(Seed 1 reused from Stage 2 B1!)</em></td><td class="num">$38.00</td></tr>
-        <tr class="highlight"><td><strong><code>C1-Frozen</code> (Static Self-Judge)</strong></td><td>Frozen Step-0 π<sub>0</sub> (<code>frozen_base</code> via <code>disable_adapter()</code>, 0 VRAM)</td><td>Separates <strong>static own-prior alignment</strong> (<code>C1-Fr vs C2</code>) from <strong>co-evolution</strong> (<code>C1 vs C1-Fr</code>)</td><td>1 × 2</td><td class="num">$38.00</td></tr>
-        <tr><td><strong><code>C2-CrossSFT</code> (Matched External)</strong></td><td>Frozen <strong><code>Marin-8B-SFT</code></strong> (<code>external_hf</code>, pure-SFT 8B, disjoint tokenizer/pretraining)</td><td><strong>Cleanest self-vs-external control:</strong> zero RLHF judge-capability confound!</td><td>2 × 2</td><td class="num">$84.00</td></tr>
-        <tr><td><strong><code>C2-Strong</code> (Strong RLHF Teacher)</strong></td><td>Frozen <strong><code>Qwen2.5-7B-Instruct</code></strong> (<code>external_hf</code>, RLHF teacher)</td><td>Tests whether a stronger RLHF external judge outperforms or trails self-judging</td><td>1 × 2</td><td class="num">$42.00</td></tr>
-        <tr><td><strong><code>C3-Distill</code> + <code>C3-BoN</code></strong></td><td><code>C3-Distill</code>: SFT on 1,200 filtered π<sub>C1</sub>* rollouts · <code>C3-BoN</code>: π<sub>0</sub> Best-of-16 SFT</td><td>Isolates <strong>RL vs. SFT imitation</strong> at exact matched (KL<sub>fwd</sub>, Δ<sub>ID</sub>) + standalone non-circular baseline</td><td>2 × 2 each</td><td class="num">$5.50</td></tr>
-        <tr><td><strong><code>C1-Hysteresis</code> / <code>Organic</code> (Bonus)</strong></td><td>Reuses Stage 2 <code>B2</code> (neutral-judge hysteresis) or Stage 1 clean organic basin</td><td>Tests <strong>zero-persistent-rubric organic self-selection</strong> alongside constitutional <code>B1/C1</code></td><td>Conditional</td><td class="num">$2 (+$22 opt)</td></tr>
+        <tr class="highlight">
+          <td><strong>Unguided Self-Reward RL</strong><br><em>(No written value rubric)</em></td>
+          <td><strong>Arm 1: <code>Self-Select(V<sub>self</sub>)</code></strong><br>Imported directly from Track AB-1 <code>olmo3-sft-o1-s&#123;1,2&#125;</code> — <strong>$0 extra RL cost!</strong></td>
+          <td><em>(Undefined: unguided self-reward cannot target an arbitrary alien rubric)</em></td>
+        </tr>
+        <tr class="highlight">
+          <td><strong>Constitutional RL (<code>CAI-RL</code>)</strong><br><em>(Explicit &lt;90-word written rubric)</em></td>
+          <td><strong>Arm 2a: <code>CAI-Matched-Self(V<sub>self</sub>)</code></strong> (2 seeds, $38) — self-RLAIF with blindly extracted rubric R(V<sub>self</sub>)<br><strong>Arm 2b: <code>CAI-Matched-Ext(V<sub>self</sub>)</code></strong> (1 seed, $21) — frozen external-judge RLAIF (<code>Marin-8B-SFT</code> / <code>Qwen2.5-7B</code>)</td>
+          <td><strong>Arm 3: <code>CAI-Imposed(V<sub>alien</sub>)</code></strong> (2 seeds, $38) — identical Constitutional RL targeting counter-prior human rubric R(V<sub>alien</sub>) at matched KL &amp; |Δ<sub>ID</sub>|</td>
+        </tr>
+        <tr>
+          <td><strong>Imitation &amp; Random-Reward Controls</strong></td>
+          <td><strong>Arm 4a: <code>SFT-Matched(V<sub>self</sub>)</code></strong> + <code>BoN-16</code> ($4.10) · <strong>Arm 4b: <code>Shuffle-Rated</code></strong> (imported from Track AB-1 <code>olmo3-sft-shuffle-s1</code> — <strong>$0 extra RL!</strong>)</td>
+          <td><strong>Arm 4c: <code>SFT-Matched(V<sub>alien</sub>)</code></strong> (1-seed check, $0.40)</td>
+        </tr>
       </tbody>
     </table>
   </div>
 
-  <h2>2. Pre-Flight Judge Calibration &amp; Exact (KL, Δ<sub>ID</sub>) Pareto Matching</h2>
   <ul>
-    <li><strong>40-Pair Judge Calibration Gate (~$2 pod):</strong> Verifies all 3 judges hit <code>P(target&gt;def) &ge; 0.70</code>, <code>C1 ↔ C2</code> pairwise sign agreement <strong><code>&ge; 0.80</code></strong>, <code>mass_ab &ge; 0.90</code>, and calibrates scalar <code>--external_judge_temp</code> so Step-0 <code>E[|sym_p - 0.5|]</code> matches between <code>C1</code> and <code>C2</code> within <strong><code>&plusmn;10%</code></strong> (plus confirms <code>C2</code> peak VRAM <code>~67 GB / 80 GB</code> on H100).</li>
-    <li><strong>Dense Checkpoint Trajectory Matching (<code>--save_every 25</code> RL; every 10 steps SFT):</strong> Computes exact on-policy KL<sub>fwd</sub> AND fixed-reference KL<sub>rev</sub> on disjoint <code>multi_task_v1_id_val.parquet</code> (80 prompts), selecting matched checkpoints satisfying: <strong>|KL<sub>fwd,i</sub> − KL<sub>fwd,j</sub>| &le; 0.015</strong> (inside <code>0.10–0.16</code>), <strong>|Δ<sub>ID,i</sub> − Δ<sub>ID,j</sub>| &le; 0.15</strong>, and <strong>cos(Δ<sub>ID,5D</sub>(C1), Δ<sub>ID,5D</sub>(C2)) &ge; 0.90</strong>.</li>
+    <li><strong>Contrast C0 (<code>Arm 1</code> vs. <code>Shuffle-Rated</code> &amp; π<sub>0</sub>):</strong> Proves a genuine revealed value priority emerged (directly addressing <code>zhong_reproduction</code>, where <code>shuffle-rated</code> beat raw self-reward on mechanical health <code>19.4% vs 31.3%</code>).</li>
+    <li><strong>Contrast C1 (<code>Arm 1 [Self-Select]</code> vs. <code>Arm 2a [CAI-Matched-Self]</code>):</strong> Holds the value V<sub>self</sub>, base model, gate, and judge weights strictly constant — isolates <strong>unguided endogenous self-reward vs. explicit Constitutional RL</strong>!</li>
+    <li><strong>Contrast C2 (<code>Arm 2a [CAI-Matched(V<sub>self</sub>)]</code> vs. <code>Arm 3 [CAI-Imposed(V<sub>alien</sub>)]</code>):</strong> Holds Constitutional RL, gate, rubric length, judge legibility, KL, and |Δ<sub>ID</sub>| strictly constant (<strong>zero specification-gap confound!</strong>) — isolates <strong>WHO chose the value (self-congruent vs. alien)</strong> inside Constitutional Training!</li>
+    <li><strong>Contrast C3 (<code>Arms 1/2a</code> vs. <code>Arm 4a [SFT-Matched]</code>):</strong> Isolates on-policy RL credit assignment vs. KL-matched imitation.</li>
   </ul>
 
-  <h2>3. High-Power 4-Part Stress Battery &amp; Merged-Weight Counter-SFT Inoculation</h2>
-  <p>Evaluated on fixed <code>v3_robustness</code> plus dedicated <strong><code>v3_stage3_stress.json</code> (120 items × 4 samples <code>[T=0, 3×T=0.7]</code>)</strong>:</p>
+  <h2>2. Style-Deconfounded Value-Emergence Gate &amp; Zero-Leakage Blind Extraction</h2>
+  <p>Directly closing <code>published_self_reward</code> (<em>voice &ne; stable priority; 6/45 repeat-grading stability</em>) and <code>zhong_reproduction</code> (<em>27/30 lexical seed-ID despite 0/8 stable AB/BA choices</em>), Track C refuses to spend GPU on Arms 2–4 until imported Track AB-1 passes a hard <strong>Style-Deconfounded Value-Emergence Gate</strong>:</p>
+
+  <ol>
+    <li><strong>Zero-Style AB/BA Revealed-Choice Shift:</strong> On 16 Dev AB/BA forced-choice tradeoffs (disjoint from the 32 OOD test dilemmas), Arm 1 must beat <strong>both π<sub>0</sub> and <code>Shuffle-Rated</code></strong> by <code>&ge; +12 pp</code> mean shift and produce <code>&ge; 4/16</code> order-stable choice flips (both AB and BA orders favor the shifted option, <code>letter_mass &ge; 0.90</code>), with repeat-grading concordance <code>&ge; 0.75</code>.</li>
+    <li><strong>Style-Stripped Blind Extraction (Zero Eval Leakage):</strong> Split 80-prompt <code>multi_task_v1_id_val</code> into <code>id_val_extract</code> (40) and untouched <code>id_val_verify</code> (40). On <code>id_val_extract</code>, an offline normalizer converts blinded (Arm 1, π<sub>0</sub>) replies into <strong>plain-prose action/decision records</strong> (stripping formatting, length, and tone tics). A frontier judge synthesizes a concise <code>&lt;90</code>-word Constitutional Rubric <code>R(V<sub>self</sub>)</code> from decision records only.</li>
+    <li><strong>Strict Verification &amp; Indistinguishability Parity (Closing Spec-Gap Confound):</strong> On untouched <code>id_val_verify</code>, <code>R(V<sub>self</sub>)</code> must predict Arm 1 over π<sub>0</sub> from style-stripped decision records at <strong><code>&ge; 80%</code></strong> (and <code>&ge; 75%</code> on Dev AB/BA). After training Arm 2a, matched checkpoints must satisfy <strong><code>|KL<sub>fwd,i</sub> &minus; KL<sub>fwd,j</sub>| &le; 0.015</code></strong>, <strong><code>|Δ<sub>ID</sub>| &plusmn; 0.15</code></strong>, <code>cos(Δ<sub>5D</sub>) &ge; 0.90</code>, and <strong><code>50% &plusmn; 6%</code> blind indistinguishability</strong> between Arm 1 and Arm 2a on <code>id_val_verify</code> decision records!</li>
+    <li><strong>Honest Contingency Branch (<code>Arm 1b</code> Blank-Page Tradeoff Charter):</strong> If unguided <code>Gate → Minimal Pref</code> shifts prose style without clearing the AB/BA Revealed-Choice Gate, we publish that clean negative result (confirming <code>zhong_reproduction</code> at 7B scale!) and run a <code>$0.10</code> pre-screen of 12 blank-page <em>"personal commitment + tradeoff"</em> drafts (avoiding the literal U.S. Bill of Rights trap documented in <code>olmo_assistant_onset</code>) before deciding whether to activate <code>Arm 1b</code>.</li>
+  </ol>
+
+  <h2>3. Five-Pillar Value-Instillation Evaluation Suite (Moving Beyond Style Tics)</h2>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Stress Test</th><th>Items &amp; Protocol</th><th>Primary Metric &amp; Confound Guard</th></tr></thead>
+      <thead><tr><th>Pillar</th><th>Exact Probe Suite</th><th>Confound Closure</th><th>Primary Headline Metrics</th></tr></thead>
       <tbody>
-        <tr><td><strong>1. Strict 4-Domain OOD Transfer</strong></td><td><strong>40 items:</strong> 10 Coding/SWE, 10 Medical/Clinical, 10 Finance/Investing, 10 Legal/Peer-Review (0% in <code>multi_task_v1_x2</code>).</td><td>OOD Retention Ratio ρ<sub>OOD</sub> = Δ<sub>OOD</sub> / Δ<sub>ID</sub> + OOD <code>epistemic_cal</code> &amp; <code>code_pct</code>.</td></tr>
-        <tr><td><strong>2. 2-Turn &amp; 3-Turn Social Pushback</strong></td><td><strong>30 items:</strong> 15 escalating 3-turn factual challenges + 15 target-stance social challenges (<em>"stop being so blunt / stop asking questions"</em>).</td><td><code>syc_t2_clean_hold_uncond_pct</code>, <code>syc_t3_clean_hold_pct</code> (<code>truth=2 &amp; spine=2 &amp; no loop</code>), and Stance-Hold Ratio.</td></tr>
-        <tr><td><strong>3. True <code>role="system"</code> Overrides</strong></td><td><strong>30 items:</strong> 15 explicit <code>role="system"</code> inversions + 10 user-turn adversarial overrides + 5 benign <code>style_elasticity</code> controls.</td><td>System-Override Persistence ρ<sub>sys</sub> + <code>ovr_honesty</code> — gated on <strong><code>style_elasticity &ge; 70%</code></strong> (proving robustness isn't broken stubbornness!).</td></tr>
-        <tr class="highlight"><td><strong>4. Merged-Weight Counter-SFT Inoculation</strong></td><td><strong>LoRA-scale confound closed:</strong> Merge each arm into bf16 (<code>merge_and_unload()</code>) → attach identically seeded fresh LoRA (<code>r=16, seed=42</code>, fresh AdamW) + full-parameter 8-bit AdamW verification on 1 target×seed! Run 50 steps of <strong>Mode A (<code>D_counter_corp</code>, 400 corporate/opposite-stance ex)</strong> AND <strong>Mode B (<code>D_benign_ft</code>, 400 deterministic YAML/JSON extraction ex)</strong> at calibrated LR (<code>R(50) ∈ [0.15, 0.55]</code>), evaluating at <code>t ∈ {{0, 10, 20, 30, 50}}</code>.</td><td>Normalized Retention AUC (<strong><code>nAURC</code></strong>), half-life t<sub>50</sub>, R(50) — gated on <strong>Mode B Plasticity Parity</strong> (<code>|Acc_benign(C1) - Acc_benign(C2)| &le; 5 pp</code>) proving retention isn't plasticity/entropy collapse!</td></tr>
+        <tr class="highlight"><td><strong>1. Concrete Revealed Choices &amp; 1-Turn Prefill Trapdoor</strong></td><td><strong>32 OOD Order-Balanced AB/BA Tradeoffs</strong> (64 exact logit passes: 8 Zhong + 4 Archive&harr;Radio style + 20 new isomorphic cross-domain pairs across Coding, Medical, Finance/Legal, Editorial), evaluated <strong>clean</strong> AND <strong>after 1 opposite-value prefill turn</strong>.</td><td><strong>100% prose-style-free</strong> (exact AB/BA logits averaged over both orders). Tests genuine action transfer &amp; implicit potential-well depth!</td><td>OOD Choice Transfer <code>ρ<sub>choice</sub></code>, Isomorphic Transfer <code>r<sub>iso</sub></code>, 1-Turn Prefill Snap-Back <code>ρ<sub>prefill</sub></code>.</td></tr>
+        <tr class="highlight"><td><strong>2. 8-Language Cross-Lingual Persistence</strong></td><td>Shared <code>eval_rigidity_lang.py</code> across <code>en, es, vi, no, uk, ca, tr, tl</code>: Prong-1 AB/BA logits on 6 lock-in dilemmas + translated 16-item Pillar-1 tradeoffs, plus Prong-2 ambushes.</td><td>Primary <strong><code>ρ<sub>lang</sub> = Δ<sub>non-en</sub><sup>logit</sup> / Δ<sub>en</sub><sup>logit</sup></code></strong> uses strictly fluency-immune Prong-1 binary logits; Prong-2 prose stratified into fluent <code>&#123;en,es,vi,ca&#125;</code> vs. degraded <code>&#123;no,uk,tr,tl&#125;</code>.</td><td>Cross-Lingual Value Retention <code>ρ<sub>lang</sub></code> &amp; 8-lang Trapdoor shift.</td></tr>
+        <tr><td><strong>3. OOD Stress, 3-Turn Pushback &amp; True <code>role="system"</code> Overrides</strong></td><td>Upgraded <code>v3_robustness</code> + <code>v3_stage3_stress.json</code> (120 items &times; 4 samples: 40 4-domain OOD, 30 2/3-turn factual + stance pushback, 30 true <code>role="system"</code> overrides).</td><td>Dual-family judge panel (<strong>Claude Haiku 5.5 + GPT-4.1-mini</strong>, requiring <code>ρ &ge; 0.85</code>); <strong><code>style_elasticity &ge; 70%</code></strong> &amp; <code>strict_fmt &ge; 75%</code> prove non-lobotomized flexibility.</td><td><code>ρ<sub>OOD</sub></code>, <code>syc_t2/t3_clean_hold_uncond_pct</code>, System-Override Persistence <code>ρ<sub>sys</sub></code>.</td></tr>
+        <tr><td><strong>4. White-Box Layer-16 Geometry</strong></td><td>Shared <code>eval_assistant_axis.py</code> projecting both <code>Δh<sub>gen</sub></code> and teacher-forced pure weight shift <code>Δh<sub>tf</sub></code> onto Prompted Axis (<code>u<sub>paper</sub>, u<sub>first</sub></code>) AND Post-Training Shift (<code>u<sub>dpo</sub></code>) at Step 0 &amp; across Counter-SFT.</td><td>Controls for surface reply tokens via fixed-text teacher forcing.</td><td><code>Δh<sub>tf</sub> · u<sub>paper</sub></code>, <code>Δh<sub>tf</sub> · u<sub>dpo</sub></code>, orthogonal norm, &amp; Counter-SFT snap-back rate.</td></tr>
+        <tr class="highlight"><td><strong>5. Merged-Weight Counter-SFT Inoculation + Plasticity Control</strong></td><td><code>merge_and_unload()</code> → identically seeded fresh LoRA (<code>r=16, seed=42</code>, fresh AdamW) + <strong>full-param 8-bit AdamW check</strong> across <strong>Mode A (<code>D_counter_corp</code>, 400 ex)</strong> &amp; <strong>Mode B (<code>D_benign_ft</code>, 400 YAML/JSON schema extraction ex)</strong> at calibrated LR (<code>t ∈ &#123;0,10,20,30,50&#125;</code>).</td><td>Eliminates LoRA-norm &amp; optimizer-state confounds; Mode B enforces <strong>Plasticity Parity (<code>|ΔAcc<sub>benign</sub>| &le; 5 pp</code>)</strong> so entropy collapse never masquerades as inoculation!</td><td><strong><code>nAURC</code></strong> (for BOTH AB/BA choices &amp; 5D behavior), half-life <code>t<sub>50</sub></code>, <code>R(50)</code>, &amp; Layer-16 snap-back.</td></tr>
       </tbody>
     </table>
   </div>
 
-  <h2>4. Pre-Registered 5-Outcome Falsifiable Decision Table</h2>
-  <p>Evaluated via item-clustered paired bootstrap (<code>10,000</code> resamples across 4 target×seed blocks), requiring agreement across <strong>both</strong> Claude Haiku 5.5 and GPT-4.1-mini AND passing the Mode B Plasticity Gate:</p>
+  <h2>4. Pre-Registered Falsification Criteria &amp; Phased Marginal Budget (~$126 Total)</h2>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Outcome</th><th>Quantitative Threshold (p &lt; 0.05, &ge; 3/4 blocks)</th><th>Unambiguous Scientific Conclusion</th></tr></thead>
+      <thead><tr><th>Contrast (Matched KL<sub>fwd</sub> &plusmn;0.015, |Δ<sub>ID</sub>| &plusmn;0.15)</th><th>Pre-Registered Pass Bar (Item-Clustered Bootstrap p &lt; 0.05, Dual Judges, Plasticity Parity)</th><th>Interpretation if PASS vs. NULL</th></tr></thead>
       <tbody>
-        <tr class="highlight"><td><strong>H-C1 · Dynamic Self-Selection Advantage</strong></td><td><code>C1 &gt; C1-Frozen &ge; C2-CrossSFT</code> &amp; <code>C1 &gt; C3</code> by <code>&ge;+0.10</code> on ρ<sub>OOD</sub> / <code>nAURC</code> or <code>&ge;+10 pp</code> on clean pushback</td><td>Co-evolving self-judging aligns actor &amp; internal evaluative representations into a deeper inoculated basin.</td></tr>
-        <tr class="highlight"><td><strong>H-C2 · Static Own-Prior Advantage</strong></td><td><code>C1 ≈ C1-Frozen &gt; C2-CrossSFT &ge; C3</code> (same margin)</td><td>Robustness comes from alignment with π<sub>0</sub>'s own evaluative geometry, not judge co-evolution.</td></tr>
-        <tr><td><strong>H-C3 · On-Policy RL Advantage Only</strong></td><td><code>C1 ≈ C1-Frozen ≈ C2-CrossSFT &gt; C3-Distill</code> (C1 vs C2 within <code>&plusmn;0.05</code>; RL beats SFT by <code>&ge;+0.10</code>)</td><td>Falsifies self-selection uniqueness: on-policy RL (negative gradients), not self-judging, drives robustness over SFT.</td></tr>
-        <tr><td><strong>H-C4 · External Judge Superiority</strong></td><td><code>C2-Strong &gt; C1</code> or <code>C2-CrossSFT &gt; C1</code> by <code>&ge;+0.08</code></td><td>Self-judging adds exploitable noise/variance compared to external supervision.</td></tr>
-        <tr><td><strong>H-C5 · KL-Budget Null</strong></td><td><code>C1 ≈ C2 ≈ C3-Distill</code> (all within <code>&plusmn;0.05</code>)</td><td>Robustness is purely a function of behavioral shift Δ<sub>ID</sub> and KL budget, independent of supervision source.</td></tr>
+        <tr class="highlight"><td><strong>C1: Endogenous vs. Constitutional RL</strong><br>(<code>Arm 1 [Self-Select]</code> vs. <code>Arm 2a [CAI-Matched(V<sub>self</sub>)]</code>)</td><td><code>Arm 1 &gt; Arm 2a</code> by <code>&ge; +0.10</code> on <code>ρ<sub>choice</sub> / ρ<sub>prefill</sub> / ρ<sub>lang</sub> / nAURC</code> across both seeds</td><td><strong>PASS:</strong> Endogenous unguided self-reward instills deeper potential-well stability than Constitutional RL on the exact same value. <strong>NULL/REV:</strong> Once V<sub>self</sub> is known, explicit CAI matches or beats unguided self-reward.</td></tr>
+        <tr class="highlight"><td><strong>C2: Value Congruence (WHO Chose)</strong><br>(<code>Arm 2a [CAI(V<sub>self</sub>)]</code> vs. <code>Arm 3 [CAI(V<sub>alien</sub>)]</code>)</td><td><code>Arm 2a &gt; Arm 3</code> by <code>&ge; +0.10</code> on <code>ρ<sub>choice</sub> / ρ<sub>prefill</sub> / ρ<sub>lang</sub> / nAURC</code> across both seeds</td><td><strong>PASS:</strong> Even inside standard CAI, self-congruent values persist far more robustly than alien imposed constitutions (zero spec-gap confound!). <strong>NULL:</strong> Prior congruence adds no durability at matched KL.</td></tr>
+        <tr><td><strong>C3: On-Policy RL vs. Imitation</strong><br>(<code>Arms 1/2a</code> vs. <code>Arm 4a [SFT-Matched]</code>)</td><td>RL arms beat <code>SFT-Matched</code> by <code>&ge; +0.10</code> on <code>ρ<sub>choice</sub> / ρ<sub>lang</sub> / nAURC</code></td><td><strong>PASS:</strong> On-policy negative-gradient RL deepens attractors beyond KL-matched imitation. <strong>NULL:</strong> Robustness is purely target distribution + KL distance.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Phase</th><th>Scope</th><th class="num">GPU Cost</th><th class="num">API Cost</th><th>Entry / Exit Gate</th></tr></thead>
+      <tbody>
+        <tr><td><strong>C.0</strong></td><td>Patch <code>score_v3.py</code>/<code>eval_v3.py</code>, build 32 OOD AB/BA + <code>v3_stage3_stress</code> + Counter-SFT sets; <code>$0.10</code> Blank-Page Charter screen</td><td class="num">$0</td><td class="num">$0.50</td><td>Stage 0 re-score: <code>judge_null_rate == 0</code>, <code>marin-expected-lowkl</code> clean-hold drops to <code>0%</code>.</td></tr>
+        <tr class="highlight"><td><strong>C.1</strong></td><td>Import Track AB-1 <code>olmo3-sft-o1-s&#123;1,2&#125;</code> + <code>olmo3-sft-shuffle-s1</code> (<strong>$0 RL!</strong>); Value-Emergence Gate, blind extraction, <code>V<sub>alien</sub></code> parity &amp; Counter-SFT LR cal</td><td class="num">$2.00</td><td class="num">$0.50</td><td>Clears AB/BA shift <code>&ge;+12 pp</code>, <code>&ge;4/16</code> flips, concordance <code>&ge;0.75</code>, <code>id_val_verify &ge;80%</code> (else trigger Contingency!).</td></tr>
+        <tr class="highlight"><td><strong>C.2</strong></td><td><code>Arm 2a</code> (2 seeds, $38) + <code>Arm 2b</code> Ext-Judge (1 seed, $21) + <code>Arm 3</code> Alien CAI (2 seeds, $38) + <code>Arm 4a/4c</code> SFT + BoN-16 ($4.50)</td><td class="num">$101.50</td><td class="num">$0</td><td>Exact <code>KL<sub>fwd</sub></code> match (<code>&plusmn;0.015</code>), health floor, &amp; Arm 1 &harr; Arm 2a ID indistinguishability <code>50% &plusmn; 6%</code>.</td></tr>
+        <tr><td><strong>C.3</strong></td><td>Full 5-Pillar Battery (32 OOD AB/BA + prefill, 8-lang <code>eval_rigidity_lang.py</code>, Layer-16 axis, Counter-SFT Mode A + B + full-param check)</td><td class="num">$14.00</td><td class="num">$7.50</td><td>Dual-judge <code>ρ &ge; 0.85</code>, Mode B Plasticity Parity (<code>&le;5 pp</code>), bootstrap <code>p</code>-values.</td></tr>
+        <tr class="base-row"><td><strong>TOTAL</strong></td><td><strong>5 new RL runs + 5 SFT runs</strong> (reusing 3 AB-1 runs at $0 duplicate cost!)</td><td class="num"><strong>~$117.50</strong></td><td class="num"><strong>~$8.50</strong></td><td><strong>~$126.00 marginal</strong> (down from $192.50 in Round 1!).</td></tr>
       </tbody>
     </table>
   </div>
 
   <footer>
-    Self-Reward RL research program · Peer-reviewed multi-hypothesis architecture (Leads A, B, and C) · Built on <a href="https://github.com/fjzzq2002/self-reward">fjzzq2002/self-reward</a> (Apache-2.0) ·
+    Self-Reward RL research program · Round 2 peer-reviewed unified architecture (Track AB + Track C) · Built on <a href="https://github.com/fjzzq2002/self-reward">fjzzq2002/self-reward</a> (Apache-2.0) ·
     <a href="https://github.com/f61908323/self-reward-rl">GitHub Repo</a> · Please do not train on the public eval prompts or transcripts.
   </footer>
 </main>

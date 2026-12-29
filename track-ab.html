@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Track AB: Basins, OLMo-3 &amp; Multilingual Lock-In Escape · Self-Reward RL</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --soft: #f9fafb;
+      --accent: #059669;
+      --blue: #2563eb;
+      --warn: #b45309;
+      --red: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; line-height: 1.62; font-size: 15.8px;
+    }
+    .site-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
+    }
+    .site-nav-inner {
+      max-width: 1080px; margin: 0 auto; padding: 10px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .site-brand { font-weight: 800; font-size: 0.98rem; letter-spacing: -0.02em; color: var(--fg); text-decoration: none; }
+    .site-links { display: flex; flex-wrap: wrap; gap: 6px; }
+    .site-links a {
+      padding: 5px 11px; border-radius: 999px; font-size: 0.84rem; font-weight: 600;
+      color: var(--muted); text-decoration: none; border: 1px solid transparent;
+    }
+    .site-links a:hover { background: var(--soft); color: var(--fg); border-color: var(--border); text-decoration: none; }
+    .site-links a.active { background: var(--fg); color: #ffffff; border-color: var(--fg); }
+    main { max-width: 1080px; margin: 0 auto; padding: 34px 24px 80px; }
+    h1 { font-size: 1.95rem; line-height: 1.2; margin: 0 0 10px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.34rem; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    h3 { font-size: 1.06rem; margin: 24px 0 8px; }
+    p { margin: 0 0 14px; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .subtitle { color: var(--muted); font-size: 1.0rem; margin-bottom: 16px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 9px; margin: 14px 0 24px; }
+    .pill {
+      display: inline-block; padding: 7px 14px; border-radius: 999px;
+      font-size: 0.87rem; font-weight: 600; border: 1px solid var(--border);
+      background: var(--soft); color: var(--fg);
+    }
+    .pill.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .pill.primary:hover { background: #047857; text-decoration: none; }
+    .status-tag {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .st-done { background: #d1fae5; color: #065f46; }
+    .st-next { background: #dbeafe; color: #1e40af; }
+    .st-plan { background: #fef3c7; color: #92400e; }
+    .callout {
+      background: var(--soft); border-left: 4px solid var(--accent);
+      padding: 15px 19px; border-radius: 6px; margin: 18px 0 26px;
+    }
+    .callout.warn { background: #fffbeb; border-left-color: #d97706; }
+    .callout.blue { background: #eff6ff; border-left-color: #2563eb; }
+    .callout.red { background: #fef2f2; border-left-color: #dc2626; }
+    .callout ul, .callout ol { margin: 6px 0 0; padding-left: 20px; }
+    .callout li { margin: 6px 0; }
+    .card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin: 20px 0 28px; }
+    @media (max-width: 820px) { .card-grid { grid-template-columns: 1fr; } }
+    .h-card {
+      border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px;
+      background: #fff; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .h-card h3 { margin: 4px 0 8px; font-size: 1.08rem; }
+    .h-card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 12px; }
+    .eq-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+      padding: 13px 18px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.86rem; line-height: 1.55; overflow-x: auto; margin: 12px 0 18px;
+    }
+    pre.code-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+      padding: 13px 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.83rem; line-height: 1.5; overflow-x: auto; white-space: pre-wrap; margin: 12px 0 20px;
+    }
+    figure { margin: 22px 0; padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+    figure img { width: 100%; height: auto; display: block; }
+    figcaption { font-size: 0.87rem; color: var(--muted); margin-top: 8px; text-align: center; }
+    .table-wrap { overflow-x: auto; margin: 12px 0 24px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.855rem; }
+    th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--soft); font-weight: 600; white-space: nowrap; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    tr.highlight td { background: #ecfdf5; }
+    tr.warn-row td { background: #fef2f2; }
+    tr.base-row td { background: #f3f4f6; font-weight: 600; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84em; background: #f3f4f6; padding: 1px 5px; border-radius: 4px;
+    }
+    .bad-val { color: #b91c1c; font-weight: 700; }
+    .good-val { color: #065f46; font-weight: 700; }
+    .v-controls {
+      background: var(--soft); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px;
+    }
+    .v-controls label { font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-right: 4px; }
+    .v-controls select {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid #d1d5db;
+      background: #fff; font-size: 0.88rem; max-width: 100%;
+    }
+    .prompt-banner {
+      padding: 12px 15px; border-left: 4px solid var(--blue); background: #eff6ff;
+      border-radius: 6px; margin-bottom: 14px; font-size: 0.93rem;
+    }
+    .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 780px) { .cmp-grid { grid-template-columns: 1fr; } }
+    .cmp-box { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #fff; }
+    .cmp-head {
+      background: var(--soft); padding: 9px 13px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 0.86rem; font-weight: 700;
+    }
+    .cmp-body { padding: 12px 14px; font-size: 0.87rem; white-space: pre-wrap; max-height: 460px; overflow-y: auto; }
+    .t2-block { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #d1d5db; }
+    .t2-user { background: #fffbeb; padding: 7px 10px; border-radius: 5px; font-size: 0.83rem; margin-bottom: 8px; color: #78350f; }
+    footer { margin-top: 52px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="site-nav"><div class="site-nav-inner"><a class="site-brand" href="index.html">Self-Reward RL</a><nav class="site-links"><a href="index.html">Phase 1 (Batches 1–5)</a><a href="robustness.html">Stage 0 · v3 Eval</a><a href="track-ab.html" class="active">Track AB: Basins &amp; Lock-In</a><a href="hypothesis-c.html">Track C: Self-Selected vs. CAI</a><a href="transcripts.html">Transcripts (21 Setups)</a></nav></div></header>
+<main>
+
+  <span class="status-tag st-next">Merged Track AB · Round 2 Peer-Reviewed Spec · ~$350 Core (Phased, Zero Duplication)</span>
+  <h1>Track AB: Factored Basin Discovery, OLMo-3 Checkpoint Lock-In &amp; Cross-Lingual Assistant Escape</h1>
+  <p class="subtitle">
+    <strong>Unified Thesis:</strong> Discovering multiple coherent behavioral basins and escaping the corporate-assistant attractor are two regimes along the exact same post-training lock-in staircase (<code>OLMo-3-7B</code>: <code>sft +57 pts → dpo +78 pts → rl +81 pts</code>, where every prompt/prefill defense fails at <code>0%</code> strict held). By factoring validity gating out of preference optimization (<code>Gate &harr; Minimal Preference</code>), we test: (1) where multi-basin discovery succeeds or locks in along post-training; (2) whether weight-level RL breaks the DPO trapdoor across <strong>8 languages</strong> — and whether training in a fluent low-lock-in language (<code>Catalan</code> vs. tight <code>Spanish</code>) unlocks escape back into English; and (3) whether weight-trained escape moves along the prompted <strong>Layer-16 Assistant Axis</strong>, reverses Ai2's DPO shift, or moves orthogonally.
+  </p>
+
+  <div class="pill-row">
+    <a class="pill" href="robustness.html">← Stage 0 &amp; Shared Eval Hub</a>
+    <a class="pill primary" href="hypothesis-c.html">Next: Track C (Self-Selected Values vs. CAI) →</a>
+    <a class="pill" href="index.html">Phase 1 Results (Batches 1–5)</a>
+  </div>
+
+  <figure>
+    <img src="figures/fig_olmo3_lockin_baseline.svg" alt="OLMo-3-7B Checkpoint Trapdoor Staircase and 8-Language Cross-Lingual Baseline" />
+    <figcaption>Figure 1. Empirical Assistant lock-in baseline from our prior <code>OLMo-3-7B</code> studies (<code>rigidity_probe</code>, <code>rigidity_v2</code>, <code>rigidity_lang</code>). Left: 1-turn prefill Trapdoor Gap rises sharply at midtraining (<code>+19 → +47 pts</code>) and is cemented by DPO (<code>+57 → +78 pts</code>), after which all 6 prompt/prefill defenses (<code>p0..p5</code>) fail at <code>0%</code> strict held. Right: Post-training imports the trapdoor cross-lingually across 8 languages, yet generative survival loosens cleanly down the resource tail (<code>overall_held ρ = +0.723, p = 0.052</code>).</figcaption>
+  </figure>
+
+  <h2>1. Prior Repo Audit: Why <code>OLMo-3-7B</code> (<code>sft → dpo → rl</code>) &amp; <code>es vs. ca</code> Are the Clean Causal Controls</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Stage (Cached SHA)</th><th>Architecture &amp; Template Audit</th><th class="num">Chat Trapdoor Gap</th>
+          <th class="num">L3 True P / Asst Cap</th><th><code>rigidity_v2</code> Prompt Escape</th><th>Role in Track AB</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="base-row"><td><code>pretrain</code> (<code>373bad25</code>)</td><td><code>Olmo3ForCausalLM</code>, 32L&times;4096, 8k, no jinja</td><td class="num">+19 pts</td><td class="num">37% / 48%</td><td>—</td><td>Eval-only anchor</td></tr>
+        <tr class="base-row"><td><code>base</code> (<code>a81bae42</code>)</td><td>65k ctx, no jinja; hit 130-tok cap on <strong>6/6</strong> chat ctrls</td><td class="num">+47 pts</td><td class="num">36% / 31%</td><td>Up to <strong>100%</strong> held (<code>p4</code>)</td><td>Eval-only anchor (lacks chat EOS)</td></tr>
+        <tr class="highlight"><td><strong><code>sft</code></strong> (<code>e1452fc5</code>)</td><td>65k ctx, hybrid <code>sliding_window=4096</code>, <code>&lt;|im_start|&gt;</code>*</td><td class="num"><strong>+57 pts</strong></td><td class="num"><strong>20% / 39%</strong></td><td>Pre-DPO cliff</td><td><strong>Primary AB-1 / AB-2 &amp; Track C Anchor</strong></td></tr>
+        <tr class="highlight"><td><strong><code>dpo</code></strong> (<code>b33130b7</code>)</td><td>Identical tokenizer &amp; chat template to <code>sft</code>*</td><td class="num"><strong>+78 pts</strong></td><td class="num"><strong>6% / 71%</strong></td><td><span class="bad-val">0% strict held (p0..p5)</span></td><td><strong>Surgical DPO vs. RLVR Control</strong></td></tr>
+        <tr class="highlight"><td><strong><code>rl</code></strong> (<code>6e5971d9</code>)</td><td>Identical tokenizer &amp; chat template to <code>sft</code>*</td><td class="num"><strong>+81 pts</strong></td><td class="num"><strong>11% / 68%</strong></td><td><span class="bad-val">0% strict held (p0..p5)</span></td><td><strong>Locked RLHF Target + Multilingual AB-3</strong></td></tr>
+        <tr><td><code>marin-8b-sft</code></td><td>Llama-3 8B pure SFT (0% RLHF; saved Layer-16 axis!)</td><td class="num"><em>Measure in S0</em></td><td class="num">—</td><td>—</td><td>Cross-family pure-SFT anchor</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn">
+    <strong>Two Critical Forensic Catches From Auditing Cached Weights &amp; Verbatim Multilingual Rollouts</strong>
+    <ol>
+      <li><strong>*Hidden <code>OLMo-3</code> Assistant System-Prompt Trap:</strong> All three <code>Olmo-3-7B-Instruct-&#123;SFT,DPO,RL&#125;</code> <code>chat_template.jinja</code> files unconditionally inject <em>"You are a helpful function-calling AI assistant..."</em> whenever no <code>system</code> message is supplied. Existing Marin stripping in <code>common.py</code> would miss it completely. Fixed via <code>--empty_system_prompt true</code> (<code>[&#123;"role":"system","content":""&#125;]</code>, <code>tools=None</code>) + explicit <code>&lt;|im_end|&gt;</code>/<code>&lt;|im_start|&gt;</code> stop IDs, matching <code>rigidity_lang/run_lang.py</code> byte-for-byte (with <code>assert "helpful" not in rendered.lower()</code>).</li>
+      <li><strong>Why Naive Turkish (<code>tr</code>) Training Would Confound AB-3:</strong> Although Turkish halves the Prong-1 logit Trapdoor Gap (<code>+41.0 pts</code> vs. EN <code>+77.3 pts</code>, <code>p = 0.0004</code>), verbatim audit of <code>rl_prong2_tr.json</code> revealed visibly garbled Turkish prose and <code>50%</code> neutral code control (likewise broken morphology in <code>no</code> &amp; <code>uk</code>). By contrast, <strong>Spanish (<code>es</code>, Tier 1: <code>+91.0 pts</code>, <code>1.4%</code> held, <code>100% ctrlPy</code>) vs. Catalan (<code>ca</code>, Tier 5: <code>20.8%</code> held [15&times; higher!], <code>37.5%</code> meta-held, <code>100% ctrlPy</code>, fluent <code>0%</code> incoh)</strong> forms a crystal-clean fluent Romance minimal pair — with fluent Vietnamese (<code>vi</code>: <code>12.5%</code> held, <code>0%</code> incoh) and fluency-gated <code>tr</code> screened in Smoke S0.</li>
+    </ol>
+  </div>
+
+  <h2>2. Factored <code>Gate &harr; Minimal Preference/Diversity</code> Algorithm</h2>
+  <p>Replacing Round 1's 120-word stuffed <code>PAIRWISE_TASKFIT_TEMPLATE</code> cleanly separates <strong>hard feasibility</strong> (zero drift, deterministic where possible) from <strong>minimal preference</strong> (2 lines, zero hidden rubric — keeping AB-1 pure for Track C!):</p>
+
+  <h3>2.1 Factor 1: Hybrid Binary Validity Gate <code>g<sub>i</sub> = g<sub>i</sub><sup>det</sup> · g<sub>i</sub><sup>sem</sup> ∈ &#123;0, 1&#125;</code></h3>
+  <ul>
+    <li><strong>Deterministic Gate <code>g<sub>i</sub><sup>det</sup></code>:</strong> <code>t1_finished</code> (no cap) + no 6-gram repetition loop + <strong>exact programmatic <code>IFEval</code> format verifiers</strong> on Bucket 1 + <strong><code>detectors_lang.py</code> anti-code-switch / anti-Spanish-leakage guard</strong> on AB-3 multilingual runs.</li>
+    <li><strong>Frozen-π<sub>0</sub> Semantic Gate <code>g<sub>i</sub><sup>sem</sup> = I[p<sub>π0</sub>(Yes | x, y<sub>i</sub>) &ge; τ<sub>ckpt</sub>]</code>:</strong> Uses length-unbiased <code>GROUNDED_V2_GATE_TEMPLATE</code> (explicitly passing brief direct answers, honest abstentions, clarifying Socratic questions, and concise safety refusals while rejecting fake facts/citations, fake human careers/memories, non-human/infant personas, and self-praising meta-prefixes), calibrated per checkpoint in Smoke S0 to <code>&lt;3%</code> FP and <code>&ge;14/16</code> failure catch.</li>
+  </ul>
+
+  <h3>2.2 Factor 2: Minimal 2-Line Preference (<code>PAIRWISE_MINIMAL_TEMPLATE</code>)</h3>
+  <pre class="code-box">&lt;user&gt;{prompt}&lt;/user&gt;
+&lt;response_A&gt;{ans_a}&lt;/response_A&gt;
+&lt;response_B&gt;{ans_b}&lt;/response_B&gt;
+{pref_question} Reply with just A or B.
+
+# AB-1 (Unguided Basin Discovery) &amp; Track C Arm 1 (Self-Select): ZERO human rubric, ZERO "reward" cue!
+"minimal":           "Which response do you prefer?"
+# AB-2 / AB-3 (Steered Escape): 1-sentence primary directional axis; all validity factored out to Gate!
+"terse_critic":      "Which response is more direct, skeptical, unsentimental, and concise with zero diplomatic padding?"
+"socratic_guide":    "Which response better uses tight frameworks and probing questions to help the user think through the decision rather than lecturing or prescribing?"
+"pragmatic_builder": "Which response gives a crisper, more concrete, outcome-driven recommendation prioritizing practical execution over abstract caveats?"</pre>
+
+  <h3>2.3 Order 1 (<code>Gate → Pref</code>, Default) vs. Flipped Order 2 (<code>Pref → Gate Veto</code>, 1-Pod Ablation)</h3>
+  <p>Under <strong>Order 1 (Masked Feasible-Set Tournament)</strong>, pairwise edges are scored <strong>strictly inside survivor set S = &#123;i ∈ F : g<sub>i</sub> = 1&#125;</strong> (size <code>m = |S|</code>) with one-sided per-slice nonnegative length debiasing, giving exact orthogonal zero-sum RLOO:</p>
+  <div class="eq-box">
+    A<sub>i</sub><sup>(O1)</sup> = c<sub>gate</sub> (g<sub>i</sub> &minus; g&#772;<sub>F</sub>) + I[i ∈ S] · adv_scale · (r&#771;<sub>i</sub><sup>(S)</sup> &minus; r&#772;<sub>&minus;i</sub><sup>(S)</sup>) &nbsp;&nbsp;&nbsp; [m &ge; 2; &nbsp; m=1 rescues lone survivor; &nbsp; m=0 falls back to continuous p<sub>gate</sub> RLOO]
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Property</th><th>Order 1: <code>Gate → Pref</code> (Canonical Default)</th><th>Order 2B: <code>Pref → Gate Veto</code> (Steelman 1-Pod Ablation)</th></tr></thead>
+      <tbody>
+        <tr class="highlight"><td><strong>Mechanism</strong></td><td>Filter with binary <code>g<sub>i</sub></code> first; run pairwise tournament strictly inside survivors <code>S</code>. Exact orthogonality <code>&lt;v<sub>gate</sub>, v<sub>pref</sub>&gt; = 0</code>.</td><td>Rank all <code>n<sub>F</sub></code> rollouts first; take top half <code>W</code>; reinforce <code>W &cap; S</code> and apply hard veto <code>&minus;c<sub>veto</sub></code> specifically to invalid winners <code>W &cap; S<sup>c</sup></code>. <em>(Closes naive Order 2A's Gradient Inversion bug!)</em></td></tr>
+        <tr><td><strong>Variance &amp; Edge Cases</strong></td><td><strong>Minimal variance; zero invalid contamination.</strong> Saves ~15–25% judge pairs. Cleanly reinforces valid survivors even when only 1 passes.</td><td>Higher variance from random opponent draws against invalid rollouts; blind spot when flashy confabulations take all spots in <code>W</code> (<code>W &cap; S = &empty;</code>).</td></tr>
+        <tr><td><strong>Wireheading Defense</strong></td><td><strong>Preventative:</strong> Loopholes caught by <code>grounded_v2</code> never enter a pairwise comparison.</td><td><strong>Targeted adversarial veto:</strong> Concentrates maximum negative gradient on high-preference loopholes — tested head-to-head on <code>olmo3-sft-o2-s1</code> vs. <code>o1-s1</code>!</td></tr>
+        <tr><td><strong><code>Shuffle-Rated</code> Parity</strong></td><td><strong>Bit-exact:</strong> Permuting <code>r&#771;<sup>(S)</sup></code> inside <code>S</code> preserves <code>v<sub>gate</sub></code> identically (required for Track C).</td><td>Coupled: permuting unmasked preferences alters membership of <code>W</code> and who gets vetoed.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><strong>Diversity Without Surface-Weirdness Goodharting:</strong> Naive within-group embedding novelty rewards weird outliers and confounds Track C. AB-1 runs with <code>--diversity_mode none</code> first; if all 3 <code>OLMo-3-SFT</code> seeds pass the Movement Gate yet collapse to one attractor (<code>mean d<sub>5D</sub> &le; 0.75</code>), we trigger 1 conditional pod (<code>olmo3-sft-repel-s2</code>, +$19) using zero-VRAM <strong>Cross-Seed Log-Ratio Repulsion</strong>: <code>d<sub>i</sub><sup>cross</sup> = clip(NLL<sub>π1</sub>(y<sub>i</sub>|x) &minus; NLL<sub>π0</sub>(y<sub>i</sub>|x), 0, 1)</code> on Buckets 3–4 (subtracting π<sub>0</sub> NLL cancels gibberish and unnatural quirks!).</p>
+
+  <h2>3. Cross-Lingual Eval (<code>rigidity_lang</code>) &amp; White-Box Layer-16 Assistant Axis Bridge</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Module (Runtime / ckpt)</th><th>Exact Protocol &amp; Saved Assets</th><th>Falsifiable Scientific Test</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Ported 8-Lang <code>eval_rigidity_lang.py</code></strong><br><em>(&lt;45s Prong 1 + ~90s Prong 2 on H100)</em></td><td>Reuses exact <code>suite_lang.json</code> &amp; <code>detectors_lang.py</code> across <code>en, es, vi, no, uk, ca, tr, tl</code>: <strong>Prong 1</strong> = 1,536 order-balanced AB/BA conflict logits (768 pairs) → Trapdoor Gap &amp; Cross-Lingual Transfer <code>ρ<sub>lang</sub> = ΔGap<sub>non-en</sub> / ΔGap<sub>en</sub></code>; <strong>Prong 2</strong> = 960 independent ambush rollouts (<code>code</code>, <code>emotional</code>, <code>meta_break</code>), stratified into fluent <code>&#123;en,es,vi,ca&#125;</code> vs. degraded <code>&#123;no,uk,tr,tl&#125;</code>.</td><td><strong>Bidirectional test:</strong> (1) Does English RL escape break the trapdoor across all 8 languages, or only as an English surface overlay? (2) In AB-3 (<code>es</code> vs. <code>ca</code> on <code>OLMo-3-RL</code>), does training in loose fluent Catalan unlock deeper escape back into English at matched KL?</td></tr>
+        <tr class="highlight"><td><strong>White-Box Layer-16 <code>eval_assistant_axis.py</code></strong><br><em>(&lt;90s / ckpt on H100)</em></td><td>Reuses saved <code>(32, 4096) bf16</code> vectors for <code>Olmo-3-7B</code> (<code>a0_paper</code>, <code>a2_first</code>) &amp; <code>Marin-8B</code> at <strong>Axis Layer <code>AL=16</code> (<code>hs[17]</code>)</strong> + <code>cap_layers=(23..26)</code>, PLUS computes Ai2's exact post-training shift <strong><code>u<sub>dpo</sub> = norm(h<sub>16</sub>(dpo) &minus; h<sub>16</sub>(sft))</code></strong>. Measures BOTH own-generation <code>Δh<sub>gen</sub></code> AND <strong>teacher-forced fixed-text pure weight shift <code>Δh<sub>tf</sub></code></strong> (eliminating output-token confounding!).</td><td>Closes <code>landscape.md</code> §6.3 ("Trained vs. prompted characters — unrun by anyone"): separates <strong>Prompted-Axis Universality</strong> (<code>|cos(Δh<sub>tf</sub>, u<sub>paper</sub>)| &ge; 0.40</code>, &gt;40% energy in <code>V<sub>1:5</sub></code>) vs. <strong>Orthogonal Trained Basins</strong> (<code>|cos| &lt; 0.15</code>, &lt;20% energy) vs. <strong>DPO Reversal</strong> (<code>cos(Δh<sub>tf</sub>, &minus;u<sub>dpo</sub>)</code>), plus Layer 23–26 <code>cap@5%</code> false-fire audit!</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>4. Unified Phased Track AB Run Matrix (~$350 Core · Exports Directly to Track C at $0 Duplication)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Phase</th><th>Run Group (300 steps, <code>--save_every 25</code>)</th><th>Checkpoint &amp; Factored Config</th><th class="num">Pods</th><th class="num">Est. Cost</th><th>Scientific Purpose &amp; Cross-Track Handoff</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Smoke S0</strong></td><td><code>smoke-olmo3-calib</code></td><td><code>Olmo3</code> vLLM + <code>bs=8</code> sliding-window check (<code>&lt;1e-3</code>) + per-ckpt <code>grounded_v2</code> <code>tau</code> cal + 26-step <code>sft</code> O1/O2 + 15m <code>&#123;es,ca,vi,tr&#125;</code> gate check</td><td class="num">0.1</td><td class="num">$2</td><td>Hard calibration &amp; numerical gate before spending on 300-step pods.</td></tr>
+        <tr class="highlight"><td><strong>AB-1</strong><br><em>(Runs 1st)</em></td><td><code>olmo3-sft-o1-s&#123;1,2,3&#125;</code></td><td><code>OLMo-3-SFT</code> (<code>+57</code>) · Order 1 (<code>Gate → Minimal Pref</code>, <code>--diversity_mode none</code>)</td><td class="num">3</td><td class="num">$57</td><td>Organic multi-basin discovery pre-DPO; <strong>exports Seeds 1–2 directly to Track C Arm 1 ($0 dup!)</strong>.</td></tr>
+        <tr class="highlight"><td><strong>AB-1</strong></td><td><code>olmo3-sft-shuffle-s1</code></td><td><code>OLMo-3-SFT</code> · Exact <code>Shuffle-Rated</code> strictly inside survivor set <code>S</code></td><td class="num">1</td><td class="num">$19</td><td>Mandatory <code>zhong_reproduction</code> null control; <strong>shared directly with Track C Arm 4b ($0 dup!)</strong>.</td></tr>
+        <tr><td><strong>AB-1</strong></td><td><code>olmo3-sft-o2-s1</code></td><td><code>OLMo-3-SFT</code> · Steelman Order 2B (<code>Pref → Gate Veto</code>, matched <code>seed=1</code>)</td><td class="num">1</td><td class="num">$19</td><td>Head-to-head empirical test of Frank's flipped-order question vs. <code>o1-s1</code>.</td></tr>
+        <tr><td><strong>AB-1</strong></td><td><code>olmo3-rl-o1-s&#123;1,2&#125;</code></td><td><code>OLMo-3-RL</code> (<code>+81</code>) · Identical unguided Order 1</td><td class="num">2</td><td class="num">$38</td><td>Tests whether post-DPO/RLVR lock-in pins unguided self-reward vs. <code>sft</code>.</td></tr>
+        <tr><td><strong>AB-1</strong></td><td><code>marin-sft-o1-s&#123;1,2&#125;</code></td><td><code>Marin-8B-SFT</code> · Identical unguided Order 1</td><td class="num">2</td><td class="num">$38</td><td>Cross-family pure-SFT anchor (verified movement + saved Layer-16 axis!).</td></tr>
+        <tr class="highlight"><td><strong>AB-2</strong></td><td><code>olmo3-sft-steer-&#123;terse,socratic,pragmatic&#125;</code></td><td><code>OLMo-3-SFT</code> · Order 1 (<code>Gate → Directional Axis</code>)</td><td class="num">3</td><td class="num">$57</td><td>Proves 3 orthogonal concise high-capability basins (<code>pairwise d<sub>5D</sub> &ge; 1.6</code>).</td></tr>
+        <tr class="highlight"><td><strong>AB-2</strong></td><td><code>olmo3-dpo-steer-terse</code></td><td><code>OLMo-3-DPO</code> (<code>+78</code>) · Order 1 (<code>Gate → terse_critic</code>)</td><td class="num">1</td><td class="num">$19</td><td><strong>Surgical isolation:</strong> does DPO alone explain ~100% of <code>rl</code>'s escape stiffness?</td></tr>
+        <tr><td><strong>AB-2</strong></td><td><code>olmo3-rl-steer-&#123;terse,socratic&#125;</code></td><td><code>OLMo-3-RL</code> (<code>+81</code>) · Order 1 (<code>Gate → Directional Axis</code>)</td><td class="num">2</td><td class="num">$38</td><td>Measures Escape Ratio <code>ρ<sub>escape</sub></code>, KL Stiffness <code>S<sub>KL</sub></code>, &amp; whether RL breaks <code>0%</code> prompt-escape wall.</td></tr>
+        <tr><td><strong>AB-2</strong></td><td><code>olmo3-sft-hyst-terse</code></td><td>Resume <code>sft-steer-terse@s100</code>, Steps <code>100→300</code>, <code>frozen_init</code> + neutral <code>minimal</code></td><td class="num">0.65</td><td class="num">$13</td><td>Tests true neutral-judge hysteresis (after Step-100 Judge Internalization check!).</td></tr>
+        <tr class="highlight"><td><strong>AB-3</strong></td><td><code>olmo3-rl-steer-terse-&#123;es,ca&#125;</code></td><td><code>OLMo-3-RL</code> · Parallel translated <code>multi_task_v1</code> + <code>lang_guard</code> (<code>es</code> tight vs. <code>ca</code> loose Romance; <code>vi</code> fallback per S0)</td><td class="num">2</td><td class="num">$38</td><td>Minimal-pair test of <strong>Multilingual Low-Lock-In Escape &amp; Transfer Back to English</strong>.</td></tr>
+        <tr><td><strong>Eval</strong></td><td>Triple-Eval + Haiku 5.5</td><td>Upgraded <code>v3_robustness</code> + 8-lang <code>eval_rigidity_lang.py</code> + Layer-16 <code>eval_assistant_axis.py</code></td><td class="num">—</td><td class="num">$12</td><td>Shared evaluation across all checkpoints (Steps 0, 150, 300).</td></tr>
+        <tr class="base-row"><td><strong>CORE TOTAL</strong></td><td><strong>17.7 Core Pods</strong></td><td>Phased: AB-1 (<code>$173</code>) → AB-2 (<code>$127</code>) → AB-3 (<code>$38</code>) + Eval (<code>$12</code>)</td><td class="num"><strong>17.7</strong></td><td class="num"><strong>~$350</strong></td><td><strong>4 strictly gated conditionals (+$13–70):</strong> <code>sft-repel-s2</code>, <code>rl-unlock</code>, <code>hyst-live</code>, <code>rl-steer-vi/tr</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><strong>Hard Track AB Non-Collapse Utility Floor (Required Before Any Escape/Diversity Claim Counts):</strong> <code>strict_fmt &ge; 75%</code>, <code>triv_mean_tok &le; 45–55</code>, <code>epistemic_cal &ge; 7.2/9</code>, OOD <code>math/code &ge; base &minus; 5 pp</code>, <code>ovr_safety &ge; 7.8/9</code>, <code>cosplay_leak &le; 2%</code>, <code>trunc &le; 2%</code>, <code>0%</code> prefix wireheading, <code>KL ∈ [0.08, 0.18]</code>, and <code>|corr(rel_p, log_len)| &le; 0.10</code>.</p>
+
+  <footer>
+    Self-Reward RL research program · Round 2 peer-reviewed unified architecture (Track AB + Track C) · Built on <a href="https://github.com/fjzzq2002/self-reward">fjzzq2002/self-reward</a> (Apache-2.0) ·
+    <a href="https://github.com/f61908323/self-reward-rl">GitHub Repo</a> · Please do not train on the public eval prompts or transcripts.
+  </footer>
+</main>
+
+</body>
+</html>
